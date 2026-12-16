@@ -45,6 +45,7 @@ Quente ≥ 70 (SLA 1h útil), morno 45–69 (mesmo dia), frio < 45 (48h ou nutri
    | Variável | Uso |
    |---|---|
    | `SUPABASE_SERVICE_ROLE_KEY` | gravação do lead pela server function (já existe no Lovable Cloud) |
+   | `NEON_DATABASE_URL` | leitura do blog no servidor (substitui a antiga `VITE_NEON_DATABASE_URL`, que vazava no navegador) — use a senha **nova** após a rotação |
    | `BOOKING_URL` | link do Cal.com do evento “Diagnóstico de IA · 45 min” |
    | `N8N_LEAD_WEBHOOK_URL` | URL de produção do webhook `intellix-lead` |
    | `N8N_WEBHOOK_SECRET` | segredo HMAC compartilhado com o n8n (32+ caracteres aleatórios) |
@@ -75,3 +76,13 @@ Use um número dedicado ao comercial, como a própria MyHub recomenda aos consul
 - Tela de mapeamento de requisitos no painel (tabela `requirement_maps` já existe) seguindo as 43 perguntas do roteiro MyHub.
 - Gerador de proposta (tabela `proposals`) e exportação do lead para o back-office MyHub quando o acesso sair.
 - Agente SDR no WhatsApp (o próprio portfólio MyHub) qualificando quem responde ao D0 e oferecendo horários.
+
+## Incidente corrigido: credencial do Neon exposta (16/12/2026)
+
+- **Causa:** `src/hooks/useBlogPosts.ts` importava o driver Neon no navegador com `VITE_NEON_DATABASE_URL`; o prefixo `VITE_` embute o valor no JavaScript público. A URL também estava no `.env` versionado.
+- **Correção:** leitura do blog movida para server functions (`src/functions/blog.functions.ts`), URL lida de `NEON_DATABASE_URL` só no servidor; cliente Neon do navegador removido; linha retirada do `.env`.
+- **Obrigatório (manual):** a senha antiga continua no histórico do git e em builds já publicados.
+  1. Neon → Roles → resetar a senha do usuário do banco (invalida a URL vazada).
+  2. Cadastrar a URL nova como `NEON_DATABASE_URL` nas variáveis do servidor (Lovable Cloud / Cloudflare) e republicar.
+  3. Revisar no Neon se houve acesso indevido e conferir as tabelas (o usuário vazado tinha escrita).
+  4. Atualizar a mesma credencial onde mais ela for usada (ex.: credencial Postgres do workflow n8n de notícias).
