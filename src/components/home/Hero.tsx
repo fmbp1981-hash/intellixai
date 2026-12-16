@@ -167,7 +167,7 @@ export function Hero() {
               <AnimatedSection animation="fade-right" delay={0}>
                 <div className="flex w-fit items-center gap-2.5 rounded-full px-4 py-2 mb-8 border border-accent/25 bg-accent/8 backdrop-blur-md shadow-[0_0_20px_hsl(38_91%_58%/0.08)]">
                   <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse flex-shrink-0" />
-                  <span className="text-sm font-semibold text-accent/90 tracking-wide">IA aplicada a resultado de negócio</span>
+                  <span className="text-sm font-semibold text-accent/90 tracking-wide">Consultoria de IA credenciada MyHub.Solutions · Grupo Primo</span>
                 </div>
               </AnimatedSection>
 
@@ -188,7 +188,7 @@ export function Hero() {
                     <span className="gradient-text-gold">IntelliX</span>
                     <span className="gradient-text">.AI</span>
                   </strong>{" "}
-                  desenha, constrói e implementa soluções de IA sob medida — que aumentam vendas, reduzem custo operacional e devolvem tempo para a equipe focar no que importa. Sem hype. Com método.
+                  implanta agentes de IA que respondem clientes na hora, marcam reuniões, retomam propostas paradas e colocam o melhor do seu processo comercial ao lado de cada vendedor. Portfólio e método da MyHub.Solutions, a consultoria de IA do Grupo Primo, com linha de base medida antes de começar.
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-4 mb-5">
@@ -201,19 +201,19 @@ export function Hero() {
                       <ArrowRight className="ml-2 group-hover:translate-x-0.5 transition-transform" size={18} />
                     </Button>
                   </Link>
-                  <Link to="/virada-inteligente">
+                  <Link to="/agentes-ia">
                     <Button
                       size="lg"
                       variant="outline"
                       className="border-white/12 text-white/65 hover:border-primary/45 hover:text-primary hover:bg-primary/6 font-semibold px-8 py-6 rounded-xl transition-[border-color,color,background-color] duration-200 backdrop-blur-xs"
                     >
-                      Conhecer a Virada Inteligente
+                      Ver os agentes de IA
                     </Button>
                   </Link>
                 </div>
 
                 <p className="text-sm text-white/28 tracking-wide">
-                  Atendimento consultivo · Sem compromisso · Resposta em até 24h
+                  Diagnóstico gratuito de 45 min · Sem compromisso · Problema antes de produto
                 </p>
               </AnimatedSection>
             </div>

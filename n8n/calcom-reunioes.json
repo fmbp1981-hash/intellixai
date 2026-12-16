@@ -1,0 +1,326 @@
+{
+  "name": "IntelliX · Cal.com → reuniões no CRM",
+  "nodes": [
+    {
+      "id": "74e0f172-d31a-4b34-862f-4244569dc9d1",
+      "name": "Webhook Cal.com",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "intellix-calcom",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "284d3eb1-3606-4734-ab19-1364958533e9"
+    },
+    {
+      "id": "02437f41-0fa4-407e-a8fd-b86663ac8f57",
+      "name": "Validar Cal.com",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Cal.com envia X-Cal-Signature-256 (HMAC-SHA256 do corpo com o secret do webhook)\nconst crypto = require('crypto');\nconst item = $input.first().json;\nconst sig = item.headers['x-cal-signature-256'] || '';\nconst esperado = crypto.createHmac('sha256', $env.CALCOM_WEBHOOK_SECRET).update(JSON.stringify(item.body)).digest('hex');\nif (sig !== esperado) throw new Error('Assinatura Cal.com inválida');\nconst p = item.body.payload || {};\nconst email = (p.attendees?.[0]?.email || '').toLowerCase();\nconst statusMap = { BOOKING_CREATED: 'agendada', BOOKING_RESCHEDULED: 'reagendada', BOOKING_CANCELLED: 'cancelada' };\nreturn [{ json: { evento: item.body.triggerEvent, email, uid: p.uid, inicio: p.startTime, link: p.metadata?.videoCallUrl || p.location || null, status_reuniao: statusMap[item.body.triggerEvent] || 'agendada' } }];\n"
+      }
+    },
+    {
+      "id": "99f2cf46-486b-4f15-9f92-ca0fac339053",
+      "name": "Buscar lead por e-mail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/leads?email=eq.{{ encodeURIComponent($json.email) }}&select=id",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2edbf1d0-5355-4342-a7c0-4c01d8e4329b",
+      "name": "Lead existe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a3bb68dd-0bf0-479e-87ad-53e391fe9997",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "aa307835-979c-47d3-9387-6b770031caff",
+      "name": "Upsert reunião",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/meetings?on_conflict=external_event_id",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ lead_id: $json.id, external_event_id: $('Validar Cal.com').item.json.uid, inicio: $('Validar Cal.com').item.json.inicio, link: $('Validar Cal.com').item.json.link, status: $('Validar Cal.com').item.json.status_reuniao, tipo: 'discovery', duracao_min: 45 }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "44c79771-7391-4497-b058-959075d1c85f",
+      "name": "Status reuniao_agendada",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        240
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/leads?id=eq.{{$('Buscar lead por e-mail').item.json.id}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Validar Cal.com').item.json.status_reuniao === 'cancelada' ? { status: 'contato_iniciado', proxima_acao: 'Reunião cancelada: remarcar' } : { status: 'reuniao_agendada', proxima_acao: 'Diagnóstico de 45 min', proxima_acao_em: $('Validar Cal.com').item.json.inicio }) }}"
+      }
+    },
+    {
+      "id": "53306ccd-7418-4d72-90b4-e358b973816c",
+      "name": "Registrar evento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/lead_events",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ lead_id: $('Buscar lead por e-mail').item.json.id, tipo: 'reuniao_' + $('Validar Cal.com').item.json.status_reuniao, canal: 'calcom', ator: 'n8n', payload: { inicio: $('Validar Cal.com').item.json.inicio } }) }}"
+      }
+    },
+    {
+      "id": "1de730cd-b990-4db0-8fe6-2a62a8e65097",
+      "name": "Avisar consultor (lead fora do CRM)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        420
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.EVOLUTION_API_URL}}/message/sendText/{{$env.EVOLUTION_INSTANCE}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.EVOLUTION_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $env.CONSULTOR_WHATSAPP, text: '📅 Reunião marcada por e-mail sem diagnóstico: ' + $('Validar Cal.com').item.json.email + ' em ' + $('Validar Cal.com').item.json.inicio }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Cal.com": {
+      "main": [
+        [
+          {
+            "node": "Validar Cal.com",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Cal.com": {
+      "main": [
+        [
+          {
+            "node": "Buscar lead por e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar lead por e-mail": {
+      "main": [
+        [
+          {
+            "node": "Lead existe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead existe?": {
+      "main": [
+        [
+          {
+            "node": "Upsert reunião",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar consultor (lead fora do CRM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert reunião": {
+      "main": [
+        [
+          {
+            "node": "Status reuniao_agendada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status reuniao_agendada": {
+      "main": [
+        [
+          {
+            "node": "Registrar evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -65,9 +65,11 @@ export function Footer() {
     { href: "/quem-somos", label: "Quem Somos" },
     { href: "/como-trabalhamos", label: "Como Trabalhamos" },
     { href: "/contato", label: "Contato" },
+    { href: "/privacidade", label: "Política de Privacidade" },
   ];
 
   const frentes = [
+    { href: "/agentes-ia", label: "Agentes de IA — MyHub.Solutions" },
     { href: "/radar-ai", label: "RADAR.AI — Diagnóstico estratégico" },
     { href: "/forja-ai", label: "FORJA.AI — Desenvolvimento sob medida" },
     { href: "/trilha-ai", label: "TRILHA.AI — Mentoria individual" },

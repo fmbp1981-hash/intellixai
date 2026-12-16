@@ -10,12 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AgentesIaRouteImport } from './routes/agentes-ia'
 import { Route as CartaoRouteImport } from './routes/cartao'
 import { Route as ComoTrabalhamosRouteImport } from './routes/como-trabalhamos'
 import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as DiagnosticoRouteImport } from './routes/diagnostico'
 import { Route as ForjaAiRouteImport } from './routes/forja-ai'
+import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as QuemSomosRouteImport } from './routes/quem-somos'
 import { Route as RadarAiRouteImport } from './routes/radar-ai'
 import { Route as SolucoesRouteImport } from './routes/solucoes'
@@ -29,6 +32,11 @@ import { Route as CasesSlugRouteImport } from './routes/cases/$slug'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgentesIaRoute = AgentesIaRouteImport.update({
+  id: '/agentes-ia',
+  path: '/agentes-ia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CartaoRoute = CartaoRouteImport.update({
@@ -56,9 +64,19 @@ const ForjaAiRoute = ForjaAiRouteImport.update({
   path: '/forja-ai',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PainelRoute = PainelRouteImport.update({
+  id: '/painel',
+  path: '/painel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortfolioRoute = PortfolioRouteImport.update({
   id: '/portfolio',
   path: '/portfolio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuemSomosRoute = QuemSomosRouteImport.update({
@@ -109,12 +127,15 @@ const CasesSlugRoute = CasesSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/agentes-ia': typeof AgentesIaRoute
   '/cartao': typeof CartaoRoute
   '/como-trabalhamos': typeof ComoTrabalhamosRoute
   '/contato': typeof ContatoRoute
   '/diagnostico': typeof DiagnosticoRoute
   '/forja-ai': typeof ForjaAiRoute
+  '/painel': typeof PainelRoute
   '/portfolio': typeof PortfolioRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/quem-somos': typeof QuemSomosRoute
   '/radar-ai': typeof RadarAiRoute
   '/solucoes': typeof SolucoesRoute
@@ -127,12 +148,15 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/agentes-ia': typeof AgentesIaRoute
   '/cartao': typeof CartaoRoute
   '/como-trabalhamos': typeof ComoTrabalhamosRoute
   '/contato': typeof ContatoRoute
   '/diagnostico': typeof DiagnosticoRoute
   '/forja-ai': typeof ForjaAiRoute
+  '/painel': typeof PainelRoute
   '/portfolio': typeof PortfolioRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/quem-somos': typeof QuemSomosRoute
   '/radar-ai': typeof RadarAiRoute
   '/solucoes': typeof SolucoesRoute
@@ -146,12 +170,15 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/agentes-ia': typeof AgentesIaRoute
   '/cartao': typeof CartaoRoute
   '/como-trabalhamos': typeof ComoTrabalhamosRoute
   '/contato': typeof ContatoRoute
   '/diagnostico': typeof DiagnosticoRoute
   '/forja-ai': typeof ForjaAiRoute
+  '/painel': typeof PainelRoute
   '/portfolio': typeof PortfolioRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/quem-somos': typeof QuemSomosRoute
   '/radar-ai': typeof RadarAiRoute
   '/solucoes': typeof SolucoesRoute
@@ -166,12 +193,15 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/agentes-ia'
     | '/cartao'
     | '/como-trabalhamos'
     | '/contato'
     | '/diagnostico'
     | '/forja-ai'
+    | '/painel'
     | '/portfolio'
+    | '/privacidade'
     | '/quem-somos'
     | '/radar-ai'
     | '/solucoes'
@@ -184,12 +214,15 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/agentes-ia'
     | '/cartao'
     | '/como-trabalhamos'
     | '/contato'
     | '/diagnostico'
     | '/forja-ai'
+    | '/painel'
     | '/portfolio'
+    | '/privacidade'
     | '/quem-somos'
     | '/radar-ai'
     | '/solucoes'
@@ -202,12 +235,15 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/agentes-ia'
     | '/cartao'
     | '/como-trabalhamos'
     | '/contato'
     | '/diagnostico'
     | '/forja-ai'
+    | '/painel'
     | '/portfolio'
+    | '/privacidade'
     | '/quem-somos'
     | '/radar-ai'
     | '/solucoes'
@@ -221,12 +257,15 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AgentesIaRoute: typeof AgentesIaRoute
   CartaoRoute: typeof CartaoRoute
   ComoTrabalhamosRoute: typeof ComoTrabalhamosRoute
   ContatoRoute: typeof ContatoRoute
   DiagnosticoRoute: typeof DiagnosticoRoute
   ForjaAiRoute: typeof ForjaAiRoute
+  PainelRoute: typeof PainelRoute
   PortfolioRoute: typeof PortfolioRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   QuemSomosRoute: typeof QuemSomosRoute
   RadarAiRoute: typeof RadarAiRoute
   SolucoesRoute: typeof SolucoesRoute
@@ -245,6 +284,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agentes-ia': {
+      id: '/agentes-ia'
+      path: '/agentes-ia'
+      fullPath: '/agentes-ia'
+      preLoaderRoute: typeof AgentesIaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cartao': {
@@ -282,11 +328,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForjaAiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/painel': {
+      id: '/painel'
+      path: '/painel'
+      fullPath: '/painel'
+      preLoaderRoute: typeof PainelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portfolio': {
       id: '/portfolio'
       path: '/portfolio'
       fullPath: '/portfolio'
       preLoaderRoute: typeof PortfolioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/quem-somos': {
@@ -357,12 +417,15 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AgentesIaRoute: AgentesIaRoute,
   CartaoRoute: CartaoRoute,
   ComoTrabalhamosRoute: ComoTrabalhamosRoute,
   ContatoRoute: ContatoRoute,
   DiagnosticoRoute: DiagnosticoRoute,
   ForjaAiRoute: ForjaAiRoute,
+  PainelRoute: PainelRoute,
   PortfolioRoute: PortfolioRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   QuemSomosRoute: QuemSomosRoute,
   RadarAiRoute: RadarAiRoute,
   SolucoesRoute: SolucoesRoute,

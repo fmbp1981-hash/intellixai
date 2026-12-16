@@ -1,0 +1,723 @@
+{
+  "name": "IntelliX · Lead do diagnóstico → contato D0/D3/D7",
+  "nodes": [
+    {
+      "id": "36bdfbd6-ab93-4174-bcab-a1d5f0993130",
+      "name": "Webhook assessment",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "intellix-lead",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "544d0f6b-5f00-41d9-9b27-0cf4bff9d60f"
+    },
+    {
+      "id": "0da434bc-c7f1-479f-afb5-ad9dd2d555ff",
+      "name": "Validar e montar mensagens",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// 1) Verifica a assinatura HMAC enviada pelo site (exige NODE_FUNCTION_ALLOW_BUILTIN=crypto)\nconst crypto = require('crypto');\nconst item = $input.first().json;\nconst body = item.body;\nconst sig = (item.headers['x-intellix-signature'] || '').replace('sha256=', '');\nconst esperado = crypto.createHmac('sha256', $env.N8N_WEBHOOK_SECRET).update(JSON.stringify(body)).digest('hex');\nif (!sig || sig.length !== esperado.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(esperado))) {\n  throw new Error('Assinatura inválida');\n}\n\n// 2) Mensagens (cadência D0 / D3 / D7, para no primeiro \"não\" — regra MyHub)\nconst nomes = {\n  'copiloto-vendas': 'Copiloto de Vendas', 'atendimento-whatsapp': 'Agente de Atendimento no WhatsApp',\n  'agendamento': 'Agente de Agendamento', 'follow-up': 'Agente de Follow-Up',\n  'carrinho-abandonado': 'Agente de Carrinho Abandonado', 'instagram-youtube': 'Agente de Instagram e YouTube',\n  'sob-medida': 'projeto sob medida',\n};\nconst recs = (body.recomendacoes || []).map(s => nomes[s]).filter(Boolean);\nconst gancho = recs.length ? `Pelas suas respostas, vejo potencial claro em ${recs.slice(0, 2).join(' e ')}.` : 'Pelas suas respostas, já tenho algumas hipóteses de onde a IA pode ajudar.';\nconst agenda = body.booking_url ? `\\n\\nSe preferir, escolha o melhor horário aqui: ${body.booking_url}` : '';\n\nconst d0 = `Oi, ${body.primeiro_nome}! Aqui é o Felipe, da IntelliX.AI, consultoria de IA credenciada pela MyHub.Solutions, do Grupo Primo. Recebi o diagnóstico da ${body.empresa}. ${gancho}\\n\\nPodemos fazer a conversa de 45 minutos para colocar número nisso? Se houver sócio na decisão, vale trazer.${agenda}`;\nconst d3 = `${body.primeiro_nome}, passando para retomar seu diagnóstico. Na conversa eu te mostro quanto esse gargalo custa por mês hoje e o que muda com IA. Prefere manhã ou tarde esta semana?${agenda}`;\nconst d7 = `${body.primeiro_nome}, último toque por aqui para não lotar seu WhatsApp. Se o momento não for agora, sem problema: me diz quando faz sentido que eu te procuro. Se quiser parar de receber, responda \"parar\".`;\n\nconst alerta = `🎯 Lead ${body.temperatura?.toUpperCase()} (${body.score}) · ${body.nome} · ${body.empresa}\\nClassificação: ${body.classificacao} · Trilha: ${body.trilha}\\nSoluções: ${recs.join(', ') || '—'}\\nGargalo: ${body.gargalo}\\nSLA: ${body.sla_horas}h · wa.me/${body.whatsapp}`;\n\nreturn [{ json: { ...body, msg_d0: d0, msg_d3: d3, msg_d7: d7, alerta, contatar: body.opt_in_whatsapp === true && body.classificacao !== 'nao_pronta' } }];\n"
+      }
+    },
+    {
+      "id": "9f0646d5-8c20-41d0-ba0f-b82371974b4e",
+      "name": "Alerta para o consultor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.EVOLUTION_API_URL}}/message/sendText/{{$env.EVOLUTION_INSTANCE}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.EVOLUTION_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $env.CONSULTOR_WHATSAPP, text: $json.alerta }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "c322f57f-f7e4-4f33-a83f-a879bde9824d",
+      "name": "Contatar automaticamente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "64b9a82c-93e8-413d-b2d4-74efaf8ccab0",
+              "leftValue": "={{ $json.contatar }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "193972e7-4f4c-4cce-8b55-c170079beca4",
+      "name": "WhatsApp D0",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.EVOLUTION_API_URL}}/message/sendText/{{$env.EVOLUTION_INSTANCE}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.EVOLUTION_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $('Validar e montar mensagens').item.json.whatsapp, text: $('Validar e montar mensagens').item.json.msg_d0 }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "3c88ad24-b14a-4de0-91c7-b4655974aefa",
+      "name": "Registrar D0",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/lead_events",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ lead_id: $('Validar e montar mensagens').item.json.lead_id, tipo: 'whatsapp_d0', canal: 'whatsapp', ator: 'n8n' }) }}"
+      }
+    },
+    {
+      "id": "54866d66-3d2c-4a2b-904c-61d07d6e5bd6",
+      "name": "Status contato_iniciado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/leads?id=eq.{{$('Validar e montar mensagens').item.json.lead_id}}&status=eq.assessment_concluido",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'contato_iniciado' }) }}"
+      }
+    },
+    {
+      "id": "62132de5-36fc-4991-8f01-d29921e37b93",
+      "name": "Esperar 3 dias",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "amount": 3,
+        "unit": "days"
+      },
+      "webhookId": "ee3f4980-9a75-4742-adb9-f5285f5d28d7"
+    },
+    {
+      "id": "8b949ce6-561b-4e7c-bda7-260f7cbc42fb",
+      "name": "Status atual (D3)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/leads?id=eq.{{$('Validar e montar mensagens').item.json.lead_id}}&select=status,opt_in_whatsapp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e4004e21-1983-4626-b2a1-5d70dfb919de",
+      "name": "Ainda sem reunião? (D3)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "00e938f5-87a7-44ee-b7ae-5572bf770819",
+              "leftValue": "={{ ['assessment_concluido','contato_iniciado'].includes($json.status) && $json.opt_in_whatsapp === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ecd0b8ce-716b-4f61-ae1d-73f20f80df25",
+      "name": "WhatsApp D3",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        220
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.EVOLUTION_API_URL}}/message/sendText/{{$env.EVOLUTION_INSTANCE}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.EVOLUTION_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $('Validar e montar mensagens').item.json.whatsapp, text: $('Validar e montar mensagens').item.json.msg_d3 }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "8c84d75d-b681-40cd-9777-0c7e1773f74b",
+      "name": "Registrar D3",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        220
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/lead_events",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ lead_id: $('Validar e montar mensagens').item.json.lead_id, tipo: 'whatsapp_d3', canal: 'whatsapp', ator: 'n8n' }) }}"
+      }
+    },
+    {
+      "id": "ded5dead-286f-4555-854d-c2a7d6384332",
+      "name": "Esperar 4 dias",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2420,
+        220
+      ],
+      "parameters": {
+        "amount": 4,
+        "unit": "days"
+      },
+      "webhookId": "6fad6fb1-becd-421a-b2d0-0b63ece66cb3"
+    },
+    {
+      "id": "c7563e04-f80d-4b28-b42b-194e163044f1",
+      "name": "Status atual (D7)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        220
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/leads?id=eq.{{$('Validar e montar mensagens').item.json.lead_id}}&select=status,opt_in_whatsapp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "24ea430e-8ee9-4003-ac4a-d6681c233cbf",
+      "name": "Ainda sem reunião? (D7)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        220
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a4da8428-4a74-47cf-98e1-c33670035bbf",
+              "leftValue": "={{ ['assessment_concluido','contato_iniciado'].includes($json.status) && $json.opt_in_whatsapp === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bdf8df37-0840-4799-959a-1436ff76d205",
+      "name": "WhatsApp D7",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3080,
+        140
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.EVOLUTION_API_URL}}/message/sendText/{{$env.EVOLUTION_INSTANCE}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.EVOLUTION_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $('Validar e montar mensagens').item.json.whatsapp, text: $('Validar e montar mensagens').item.json.msg_d7 }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "f1cda8d9-1a89-4d73-bb64-f90da8b272d0",
+      "name": "Registrar D7",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3300,
+        140
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/lead_events",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ lead_id: $('Validar e montar mensagens').item.json.lead_id, tipo: 'whatsapp_d7', canal: 'whatsapp', ator: 'n8n' }) }}"
+      }
+    },
+    {
+      "id": "f1c8cc9c-fb17-418b-be29-c9c14aa1730d",
+      "name": "Mover para nutrição",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3520,
+        140
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{$env.SUPABASE_URL}}/rest/v1/leads?id=eq.{{$('Validar e montar mensagens').item.json.lead_id}}&status=in.(assessment_concluido,contato_iniciado)",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.SUPABASE_SERVICE_ROLE_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'nutricao', proxima_acao: 'Sem resposta após D0/D3/D7 — retomar em 60 dias' }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook assessment": {
+      "main": [
+        [
+          {
+            "node": "Validar e montar mensagens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar e montar mensagens": {
+      "main": [
+        [
+          {
+            "node": "Alerta para o consultor",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Contatar automaticamente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contatar automaticamente?": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp D0",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp D0": {
+      "main": [
+        [
+          {
+            "node": "Registrar D0",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar D0": {
+      "main": [
+        [
+          {
+            "node": "Status contato_iniciado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status contato_iniciado": {
+      "main": [
+        [
+          {
+            "node": "Esperar 3 dias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar 3 dias": {
+      "main": [
+        [
+          {
+            "node": "Status atual (D3)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status atual (D3)": {
+      "main": [
+        [
+          {
+            "node": "Ainda sem reunião? (D3)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ainda sem reunião? (D3)": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp D3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp D3": {
+      "main": [
+        [
+          {
+            "node": "Registrar D3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar D3": {
+      "main": [
+        [
+          {
+            "node": "Esperar 4 dias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar 4 dias": {
+      "main": [
+        [
+          {
+            "node": "Status atual (D7)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status atual (D7)": {
+      "main": [
+        [
+          {
+            "node": "Ainda sem reunião? (D7)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ainda sem reunião? (D7)": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp D7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp D7": {
+      "main": [
+        [
+          {
+            "node": "Registrar D7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar D7": {
+      "main": [
+        [
+          {
+            "node": "Mover para nutrição",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

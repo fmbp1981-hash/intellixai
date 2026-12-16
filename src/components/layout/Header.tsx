@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "@/lib/router-compat";
-import { Menu, X, ChevronDown, Zap, Briefcase, Stethoscope, Users, Cog, MessageSquare, Phone, Search, Hammer, Map } from "lucide-react";
+import { Menu, X, ChevronDown, Zap, Briefcase, Stethoscope, Users, Cog, MessageSquare, Phone, Search, Hammer, Map, Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -12,6 +12,7 @@ import {
 import logo from "@/assets/logo-intellix.png";
 
 const solucoesLinks = [
+  { href: "/agentes-ia", label: "Agentes de IA", sub: "Vendas e atendimento · MyHub.Solutions", icon: Bot, iconHex: "#f59e0b", iconBg: "bg-amber-400/12 border-amber-400/25" },
   { href: "/radar-ai", label: "RADAR.AI", sub: "Diagnóstico estratégico · B2B", icon: Search, iconHex: "#22d3ee", iconBg: "bg-cyan-400/12 border-cyan-400/25" },
   { href: "/forja-ai", label: "FORJA.AI", sub: "Desenvolvimento sob medida · B2B", icon: Hammer, iconHex: "#facc15", iconBg: "bg-yellow-400/12 border-yellow-400/25" },
   { href: "/trilha-ai", label: "TRILHA.AI", sub: "Mentoria individual · B2C", icon: Map, iconHex: "#a78bfa", iconBg: "bg-violet-500/12 border-violet-500/25" },
@@ -25,6 +26,7 @@ const mainNavLinks = [
 ];
 
 const moreLinks = [
+  { href: "/agentes-ia#myhub", label: "Parceria MyHub", icon: Users },
   { href: "/quem-somos", label: "Quem Somos", icon: Users },
   { href: "/como-trabalhamos", label: "Como Trabalhamos", icon: Cog },
   { href: "/contato", label: "Contato", icon: MessageSquare },

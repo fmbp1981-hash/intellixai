@@ -1,249 +1,211 @@
 import { Helmet } from "@/lib/helmet-compat";
 import { Layout } from "@/components/layout/Layout";
 import { useState } from "react";
-import { useSearchParams } from "@/lib/router-compat";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CheckCircle2, ArrowRight, ArrowLeft, Sparkles, MessageCircle, Search, Hammer, Map, Users } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  CheckCircle2,
+  ArrowRight,
+  ArrowLeft,
+  Sparkles,
+  MessageCircle,
+  CalendarCheck,
+  Loader2,
+  ShieldCheck,
+} from "lucide-react";
+import { OPCOES, type AssessmentInput } from "@/validations/assessment";
+import {
+  enviarAssessment,
+  type RespostaAssessment,
+} from "@/functions/assessment.functions";
+import { SOLUCAO_POR_SLUG } from "@/data/solucoesMyHub";
 
 const WHATSAPP_NUMBER = "5581988514775";
-const TOTAL_STEPS = 3;
+const STEPS = ["Contato", "Empresa", "Operação", "Prioridades"] as const;
 
-// ─── OPTIONS ─────────────────────────────────────────────────────────────────
+type Form = Omit<
+  AssessmentInput,
+  "consentLgpd" | "canais" | "sistemas" | "dores"
+> & {
+  canais: string[];
+  sistemas: string[];
+  dores: string[];
+  consentLgpd: boolean;
+};
 
-const segmentos = [
-  "Serviços profissionais (consultoria, advocacia, contabilidade)",
-  "Saúde (clínicas, hospitais, laboratórios)",
-  "Imobiliário (incorporadoras, imobiliárias, coliving)",
-  "Indústria e manufatura",
-  "Varejo e e-commerce",
-  "Tecnologia e SaaS",
-  "Educação",
-  "Financeiro e fintech",
-  "Hospitalidade (hotéis, turismo)",
-  "Logística e transporte",
-  "Outro",
-];
+const VAZIO: Form = {
+  nome: "",
+  empresa: "",
+  cargo: "",
+  email: "",
+  whatsapp: "",
+  segmento: "",
+  tamanho: "",
+  faturamento: "",
+  operacao: "",
+  timeVendas: "",
+  canais: [],
+  volumeConversas: "",
+  propostasMes: "",
+  ticket: "",
+  sistemas: [],
+  dores: [],
+  gargalo: "",
+  jaTentou: "",
+  custoDor: "",
+  decisor: "",
+  orcamento: "",
+  prazo: "",
+  comoConheceu: undefined,
+  consentLgpd: false,
+  optInWhatsapp: true,
+  website: "",
+};
 
-const tamanhos = [
-  "Solo (eu mesmo)",
-  "2 a 10 colaboradores",
-  "11 a 50 colaboradores",
-  "51 a 200 colaboradores",
-  "201 a 500 colaboradores",
-  "Mais de 500 colaboradores",
-];
+// ─── UI helpers ──────────────────────────────────────────────────────────────
 
-const cargos = [
-  "Sócio / Fundador / CEO",
-  "Diretor de área",
-  "Gerente",
-  "Coordenador / Líder de time",
-  "Especialista / Analista sênior",
-  "Outro",
-];
+const inputClass =
+  "bg-white/6 border-white/12 text-white placeholder:text-white/30 focus:border-accent/60 focus:bg-white/8 transition-[border-color,background-color] duration-200 h-11";
+const labelClass = "text-sm font-medium text-white/70 mb-1.5 block";
 
-const urgencias = [
-  "Esta semana",
-  "Nos próximos 30 dias",
-  "Nos próximos 90 dias",
-  "Sem prazo definido — quero explorar",
-];
-
-const faturamentos = [
-  "Até R$ 500 mil / ano",
-  "R$ 500 mil – R$ 1 milhão / ano",
-  "R$ 1 milhão – R$ 5 milhões / ano",
-  "R$ 5 milhões – R$ 20 milhões / ano",
-  "Acima de R$ 20 milhões / ano",
-  "Prefiro não informar",
-];
-
-const operacoes = [
-  "B2B — vendo para empresas",
-  "B2C — vendo para consumidor final",
-  "Ambos (B2B e B2C)",
-];
-
-const maturidadesIA = [
-  "Não uso IA no trabalho",
-  "Estou começando a explorar",
-  "Uso algumas ferramentas pontualmente",
-  "Uso IA regularmente em vários processos",
-];
-
-const objetivos = [
-  "Automatizar processos manuais repetitivos",
-  "Melhorar atendimento e experiência do cliente",
-  "Aumentar vendas e conversão de leads",
-  "Reduzir custos operacionais",
-  "Escalar operação sem aumentar headcount",
-  "Estruturar governança e base de conhecimento",
-  "Outro",
-];
-
-const comoConheceu = [
-  "Instagram / Redes Sociais",
-  "Indicação de alguém",
-  "Google / Pesquisa",
-  "LinkedIn",
-  "Evento ou palestra",
-  "Outro",
-];
-
-const frentes = [
-  {
-    value: "RADAR.AI — Consultoria estratégica de IA",
-    icon: Search,
-    label: "RADAR.AI",
-    description: "Diagnóstico estratégico — quero mapear onde a IA gera mais ROI antes de investir",
-    color: "border-primary/50 bg-primary/8",
-    activeColor: "border-primary bg-primary/15",
-    iconColor: "text-primary",
-  },
-  {
-    value: "FORJA.AI — Solução sob medida para minha empresa",
-    icon: Hammer,
-    label: "FORJA.AI",
-    description: "Desenvolvimento sob medida — tenho um problema específico que precisa de solução própria",
-    color: "border-accent/40 bg-accent/6",
-    activeColor: "border-accent bg-accent/15",
-    iconColor: "text-accent",
-  },
-  {
-    value: "TRILHA.AI — Mentoria individual para mim",
-    icon: Map,
-    label: "TRILHA.AI",
-    description: "Mentoria individual — quero aprender a aplicar IA no meu próprio trabalho com acompanhamento 1:1",
-    color: "border-white/10 bg-white/4",
-    activeColor: "border-white/30 bg-white/10",
-    iconColor: "text-white/70",
-  },
-  {
-    value: "Virada Inteligente in-company — Treinar minha equipe",
-    icon: Users,
-    label: "Virada Inteligente in-company",
-    description: "Imersão in-company — quero treinar minha equipe inteira em 4 horas com casos reais",
-    color: "border-yellow-500/30 bg-yellow-500/5",
-    activeColor: "border-yellow-400 bg-yellow-400/12",
-    iconColor: "text-yellow-400",
-  },
-  {
-    value: "Virada Inteligente turma aberta — Participar individualmente",
-    icon: Users,
-    label: "Virada Inteligente turma aberta",
-    description: "Turma aberta — quero participar individualmente da próxima imersão",
-    color: "border-emerald-500/30 bg-emerald-500/5",
-    activeColor: "border-emerald-400 bg-emerald-400/12",
-    iconColor: "text-emerald-400",
-  },
-  {
-    value: "Ainda não sei — preciso de orientação",
-    icon: Search,
-    label: "Ainda não sei",
-    description: "Não tenho certeza ainda — quero orientação para escolher o melhor caminho",
-    color: "border-white/10 bg-white/4",
-    activeColor: "border-white/30 bg-white/10",
-    iconColor: "text-white/50",
-  },
-];
-
-// ─── TYPES ───────────────────────────────────────────────────────────────────
-
-interface FormData {
-  nome: string;
-  empresa: string;
-  cargo: string;
-  email: string;
-  whatsapp: string;
-  segmento: string;
-  tamanho_empresa: string;
-  faturamento_anual: string;
-  tipo_operacao: string;
-  usa_ia_hoje: string;
-  frentes_interesse: string[];
-  objetivo_principal: string;
-  dores_principais: string;
-  urgencia: string;
-  como_conheceu: string;
+function Campo({
+  label,
+  value,
+  onChange,
+  opcoes,
+  placeholder = "Selecione",
+}: {
+  label: string;
+  value: string | undefined;
+  onChange: (v: string) => void;
+  opcoes: readonly string[];
+  placeholder?: string;
+}) {
+  return (
+    <div>
+      <Label className={labelClass}>{label}</Label>
+      <Select value={value || undefined} onValueChange={onChange}>
+        <SelectTrigger className={inputClass}>
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent className="bg-[#0D1830] border-white/15">
+          {opcoes.map((o) => (
+            <SelectItem
+              key={o}
+              value={o}
+              className="text-white focus:bg-white/10"
+            >
+              {o}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
 }
 
-// ─── HELPERS ─────────────────────────────────────────────────────────────────
-
-function buildWhatsAppMessage(data: FormData, origem: string): string {
-  const lines = [
-    "🎯 *NOVO DIAGNÓSTICO INTELIGENTE — IntelliX.AI*",
-    "",
-    "👤 *Contato*",
-    `Nome: ${data.nome}`,
-    `Empresa: ${data.empresa}`,
-    data.cargo ? `Cargo: ${data.cargo}` : null,
-    `Email: ${data.email}`,
-    `WhatsApp: ${data.whatsapp}`,
-    "",
-    "🏢 *Empresa*",
-    `Segmento: ${data.segmento}`,
-    `Tamanho: ${data.tamanho_empresa}`,
-    `Faturamento: ${data.faturamento_anual}`,
-    `Operação: ${data.tipo_operacao}`,
-    `Maturidade em IA: ${data.usa_ia_hoje}`,
-    "",
-    "🎯 *O que precisa*",
-    `Frentes de interesse: ${data.frentes_interesse.join(", ")}`,
-    `Objetivo principal: ${data.objetivo_principal}`,
-    `Principais dores: ${data.dores_principais}`,
-    data.urgencia ? `Prazo para começar: ${data.urgencia}` : null,
-    data.como_conheceu ? `Como conheceu: ${data.como_conheceu}` : null,
-    origem ? `\n📍 Origem: ${origem}` : null,
-  ];
-
-  return lines.filter(Boolean).join("\n");
+function Chips({
+  label,
+  hint,
+  opcoes,
+  selecionados,
+  onToggle,
+  max,
+}: {
+  label: string;
+  hint?: string;
+  opcoes: readonly { value: string; label: string }[];
+  selecionados: string[];
+  onToggle: (v: string) => void;
+  max?: number;
+}) {
+  return (
+    <div>
+      <Label className={labelClass}>
+        {label}{" "}
+        {hint && <span className="text-white/35 font-normal">{hint}</span>}
+      </Label>
+      <div className="grid sm:grid-cols-2 gap-2.5 mt-2">
+        {opcoes.map((o) => {
+          const ativo = selecionados.includes(o.value);
+          const bloqueado =
+            !ativo && max !== undefined && selecionados.length >= max;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              disabled={bloqueado}
+              onClick={() => onToggle(o.value)}
+              className={`text-left px-4 py-3 rounded-xl border text-sm transition-[border-color,background-color] duration-200 flex items-start gap-2 ${
+                ativo
+                  ? "border-accent bg-accent/12 text-white"
+                  : "border-white/10 bg-white/4 text-white/60 hover:border-white/25"
+              } ${bloqueado ? "opacity-40 cursor-not-allowed" : ""}`}
+            >
+              <CheckCircle2
+                className={`w-4 h-4 mt-0.5 flex-shrink-0 ${ativo ? "text-accent" : "text-white/20"}`}
+              />
+              <span>{o.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
-// ─── STEP INDICATOR ──────────────────────────────────────────────────────────
+const asChips = (arr: readonly string[]) =>
+  arr.map((v) => ({ value: v, label: v }));
 
-function StepIndicator({ current, total }: { current: number; total: number }) {
-  const labels = ["Quem você é", "Sua empresa", "O que precisa"];
+function StepIndicator({ current }: { current: number }) {
   return (
     <div className="mb-10">
-      <div className="flex items-center gap-0 mb-3">
-        {Array.from({ length: total }).map((_, i) => (
+      <div className="flex items-center mb-3">
+        {STEPS.map((_, i) => (
           <div key={i} className="flex items-center flex-1 last:flex-none">
             <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0 transition-[background-color,border-color] duration-300 border-2 ${
+              className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0 border-2 transition-colors ${
                 i + 1 < current
                   ? "bg-accent border-accent text-accent-foreground"
                   : i + 1 === current
-                  ? "bg-accent/15 border-accent text-accent"
-                  : "bg-white/4 border-white/15 text-white/35"
+                    ? "bg-accent/15 border-accent text-accent"
+                    : "bg-white/4 border-white/15 text-white/35"
               }`}
             >
               {i + 1 < current ? <CheckCircle2 className="w-4 h-4" /> : i + 1}
             </div>
-            {i < total - 1 && (
-              <div className="flex-1 h-0.5 mx-2">
-                <div
-                  className={`h-full transition-[width,background-color] duration-500 rounded-full ${
-                    i + 1 < current ? "bg-accent w-full" : "bg-white/10 w-full"
-                  }`}
-                />
-              </div>
+            {i < STEPS.length - 1 && (
+              <div
+                className={`flex-1 h-0.5 mx-2 rounded-full ${i + 1 < current ? "bg-accent" : "bg-white/10"}`}
+              />
             )}
           </div>
         ))}
       </div>
       <div className="flex justify-between">
-        {labels.map((label, i) => (
+        {STEPS.map((l, i) => (
           <p
-            key={label}
-            className={`text-xs font-medium transition-colors duration-300 ${
-              i + 1 === current ? "text-accent" : i + 1 < current ? "text-white/50" : "text-white/25"
-            } ${i === 0 ? "text-left" : i === labels.length - 1 ? "text-right" : "text-center"} flex-1`}
+            key={l}
+            className={`text-xs font-medium flex-1 ${i === 0 ? "text-left" : i === STEPS.length - 1 ? "text-right" : "text-center"} ${
+              i + 1 === current
+                ? "text-accent"
+                : i + 1 < current
+                  ? "text-white/50"
+                  : "text-white/25"
+            }`}
           >
-            {label}
+            {l}
           </p>
         ))}
       </div>
@@ -251,93 +213,229 @@ function StepIndicator({ current, total }: { current: number; total: number }) {
   );
 }
 
-// ─── FIELD COMPONENTS ────────────────────────────────────────────────────────
-
-const inputClass =
-  "bg-white/6 border-white/12 text-white placeholder:text-white/30 focus:border-accent/60 focus:bg-white/8 transition-[border-color,background-color] duration-200 h-11";
-
-const labelClass = "text-sm font-medium text-white/70 mb-1.5 block";
-
-// ─── PAGE ─────────────────────────────────────────────────────────────────────
+// ─── Página ──────────────────────────────────────────────────────────────────
 
 export default function Diagnostico() {
   const [searchParams] = useSearchParams();
-  const origem = searchParams.get("origem") ?? "";
-
   const [step, setStep] = useState(1);
-  const [submitted, setSubmitted] = useState(false);
-  const [formData, setFormData] = useState<FormData>({
-    nome: "", empresa: "", cargo: "", email: "", whatsapp: "",
-    segmento: "", tamanho_empresa: "", faturamento_anual: "", tipo_operacao: "", usa_ia_hoje: "",
-    frentes_interesse: [], objetivo_principal: "", dores_principais: "", urgencia: "", como_conheceu: "",
-  });
+  const [f, setF] = useState<Form>(VAZIO);
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [resultado, setResultado] = useState<RespostaAssessment | null>(null);
 
-  const toggleFrente = (value: string) =>
-    setFormData(prev => ({
-      ...prev,
-      frentes_interesse: prev.frentes_interesse.includes(value)
-        ? prev.frentes_interesse.filter(f => f !== value)
-        : [...prev.frentes_interesse, value],
-    }));
+  const set = <K extends keyof Form>(k: K, v: Form[K]) =>
+    setF((p) => ({ ...p, [k]: v }));
+  const toggle = (
+    k: "canais" | "sistemas" | "dores",
+    v: string,
+    max?: number,
+  ) =>
+    setF((p) => {
+      const atual = p[k];
+      if (atual.includes(v)) return { ...p, [k]: atual.filter((x) => x !== v) };
+      if (max && atual.length >= max) return p;
+      // "Nenhum desses" é exclusivo
+      if (k === "sistemas")
+        return {
+          ...p,
+          sistemas:
+            v === "Nenhum desses"
+              ? [v]
+              : [...atual.filter((x) => x !== "Nenhum desses"), v],
+        };
+      return { ...p, [k]: [...atual, v] };
+    });
 
-  const set = (name: keyof FormData, value: string) =>
-    setFormData(prev => ({ ...prev, [name]: value }));
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email);
+  const foneOk = f.whatsapp.replace(/\D/g, "").length >= 10;
+  const validos = [
+    f.nome.trim().length >= 2 &&
+      f.empresa.trim() &&
+      f.cargo.trim().length >= 2 &&
+      emailOk &&
+      foneOk,
+    f.segmento && f.tamanho && f.faturamento && f.operacao,
+    f.timeVendas &&
+      f.canais.length > 0 &&
+      f.volumeConversas &&
+      f.propostasMes &&
+      f.ticket &&
+      f.sistemas.length > 0,
+    f.dores.length > 0 &&
+      f.gargalo.trim().length >= 10 &&
+      f.jaTentou &&
+      f.custoDor &&
+      f.decisor &&
+      f.orcamento &&
+      f.prazo &&
+      f.consentLgpd,
+  ].map(Boolean);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    set(e.target.name as keyof FormData, e.target.value);
-
-  const step1Valid = !!(formData.nome && formData.empresa && formData.cargo && formData.email && formData.whatsapp);
-  const step2Valid = !!(formData.segmento && formData.tamanho_empresa && formData.faturamento_anual && formData.tipo_operacao && formData.usa_ia_hoje);
-  const step3Valid = !!(formData.frentes_interesse.length > 0 && formData.objetivo_principal && formData.dores_principais && formData.urgencia);
-
-  const isCurrentStepValid = step === 1 ? step1Valid : step === 2 ? step2Valid : step3Valid;
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!step3Valid) return;
-
-    const message = buildWhatsAppMessage(formData, origem);
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-
-    setSubmitted(true);
-    setTimeout(() => window.open(url, "_blank"), 600);
+    if (!validos[3] || enviando) return;
+    setEnviando(true);
+    setErro(null);
+    try {
+      const res = await enviarAssessment({
+        data: {
+          ...f,
+          consentLgpd: true,
+          origem: searchParams.get("origem") ?? undefined,
+          utmSource: searchParams.get("utm_source") ?? undefined,
+          utmMedium: searchParams.get("utm_medium") ?? undefined,
+          utmCampaign: searchParams.get("utm_campaign") ?? undefined,
+        } as AssessmentInput,
+      });
+      setResultado(res);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      setErro(
+        err instanceof Error
+          ? err.message
+          : "Não foi possível enviar agora. Tente novamente.",
+      );
+    } finally {
+      setEnviando(false);
+    }
   };
 
-  // ── Success State ───────────────────────────────────────────────────────────
-  if (submitted) {
-    const message = buildWhatsAppMessage(formData, origem);
-    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  // ── Resultado ─────────────────────────────────────────────────────────────
+  if (resultado) {
+    const primeiroNome = f.nome.split(" ")[0];
+    const msg = `Olá! Sou ${f.nome}, da ${f.empresa}. Acabei de fazer o diagnóstico no site da IntelliX.AI e quero agendar a conversa de 45 minutos.`;
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    const bookingUrl = resultado.bookingUrl
+      ? `${resultado.bookingUrl}${resultado.bookingUrl.includes("?") ? "&" : "?"}name=${encodeURIComponent(f.nome)}&email=${encodeURIComponent(f.email)}`
+      : null;
 
     return (
       <Layout>
-        <section className="min-h-[85vh] flex items-center bg-[#060D1A] relative overflow-hidden">
+        <Helmet>
+          <title>Diagnóstico recebido | IntelliX.AI</title>
+        </Helmet>
+        <section className="min-h-[85vh] pt-16 pb-24 bg-[#060D1A] relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-accent/6 via-transparent to-primary/6 pointer-events-none" />
           <div className="container mx-auto px-4 relative z-10">
-            <div className="max-w-lg mx-auto text-center">
-              <div className="w-20 h-20 rounded-2xl bg-accent/15 border border-accent/30 flex items-center justify-center mx-auto mb-8">
-                <CheckCircle2 className="w-10 h-10 text-accent" />
+            <div className="max-w-2xl mx-auto">
+              <div className="text-center mb-10">
+                <div className="w-16 h-16 rounded-2xl bg-accent/15 border border-accent/30 flex items-center justify-center mx-auto mb-6">
+                  <CheckCircle2 className="w-8 h-8 text-accent" />
+                </div>
+                <h1 className="text-3xl md:text-4xl font-black text-white mb-3">
+                  Obrigado,{" "}
+                  <span className="gradient-text-gold">{primeiroNome}</span>.
+                </h1>
+                <p className="text-white/60 text-lg leading-relaxed">
+                  Seu diagnóstico foi salvo. Na conversa de 45 minutos a gente
+                  transforma essas respostas em números: quanto o problema custa
+                  hoje e onde a IA devolve tempo e venda.
+                </p>
               </div>
-              <h1 className="text-3xl md:text-4xl font-black text-white mb-4">
-                Diagnóstico <span className="gradient-text-gold">enviado!</span>
-              </h1>
-              <p className="text-white/60 text-lg leading-relaxed mb-8">
-                Obrigado, <strong className="text-white">{formData.nome}</strong>. Estamos abrindo o WhatsApp com seu diagnóstico completo — continue a conversa por lá para agendar sua sessão.
-              </p>
 
-              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                <Button
-                  size="lg"
-                  className="bg-[#25D366] hover:bg-[#20BD5A] text-white font-bold px-8 py-6 rounded-xl shadow-[0_0_25px_rgba(37,211,102,0.35)] hover:shadow-[0_0_35px_rgba(37,211,102,0.5)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 group"
-                >
-                  <MessageCircle className="w-5 h-5 mr-2" />
-                  Abrir no WhatsApp
-                  <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                </Button>
-              </a>
+              {resultado.recomendacoes.length > 0 && (
+                <div className="mb-10">
+                  <p className="text-xs font-bold uppercase tracking-widest text-accent mb-4">
+                    Onde vemos mais potencial para você
+                  </p>
+                  <div className="space-y-3">
+                    {resultado.recomendacoes.map((r) => {
+                      const s = SOLUCAO_POR_SLUG[r.slug];
+                      return (
+                        <div
+                          key={r.slug}
+                          className="rounded-2xl border border-white/10 bg-white/4 p-5"
+                          style={{ borderLeft: `3px solid ${s.cor}` }}
+                        >
+                          <p className="text-white font-bold">{s.nome}</p>
+                          <p className="text-white/55 text-sm mt-1">
+                            {s.headline}
+                          </p>
+                          {r.motivos.length > 0 && (
+                            <ul className="mt-3 space-y-1">
+                              {r.motivos.map((m) => (
+                                <li key={m} className="text-xs text-white/45">
+                                  • {m}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-white/30 mt-3">
+                    Indicação preliminar com base nas suas respostas. O escopo
+                    final sai do mapeamento de requisitos.
+                  </p>
+                </div>
+              )}
 
-              <p className="text-xs text-white/25 mt-6">
-                Caso o WhatsApp não abra automaticamente, clique no botão acima.
-              </p>
+              {resultado.prontoParaReuniao ? (
+                <div className="rounded-2xl border border-accent/25 bg-accent/5 p-6 text-center">
+                  <p className="text-white font-bold text-lg mb-1">
+                    Próximo passo: diagnóstico gratuito de 45 minutos
+                  </p>
+                  <p className="text-white/50 text-sm mb-6">
+                    Se houver sócio ou outra pessoa na decisão, traga para a
+                    conversa.
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                    {bookingUrl && (
+                      <a
+                        href={bookingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Button
+                          size="lg"
+                          className="w-full bg-gradient-to-r from-accent to-yellow-400 text-accent-foreground font-bold px-7"
+                        >
+                          <CalendarCheck className="w-5 h-5 mr-2" /> Escolher
+                          horário agora
+                        </Button>
+                      </a>
+                    )}
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Button
+                        size="lg"
+                        variant={bookingUrl ? "outline" : "default"}
+                        className={
+                          bookingUrl
+                            ? "w-full border-[#25D366]/50 text-[#25D366] hover:bg-[#25D366]/10"
+                            : "w-full bg-[#25D366] hover:bg-[#20BD5A] text-white font-bold px-7"
+                        }
+                      >
+                        <MessageCircle className="w-5 h-5 mr-2" /> Falar no
+                        WhatsApp
+                      </Button>
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-white/10 bg-white/4 p-6 text-center">
+                  <p className="text-white font-bold text-lg mb-1">
+                    Vamos manter contato
+                  </p>
+                  <p className="text-white/50 text-sm mb-6">
+                    Pelo seu momento, o melhor primeiro passo é dominar a IA no
+                    dia a dia antes de um projeto. Vamos te enviar conteúdos e
+                    as próximas turmas da Virada Inteligente.
+                  </p>
+                  <Link to="/virada-inteligente">
+                    <Button
+                      variant="outline"
+                      className="border-white/20 text-white/80"
+                    >
+                      Conhecer a Virada Inteligente
+                    </Button>
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -345,309 +443,416 @@ export default function Diagnostico() {
     );
   }
 
-  // ── Form ────────────────────────────────────────────────────────────────────
+  // ── Formulário ────────────────────────────────────────────────────────────
   return (
     <Layout>
       <Helmet>
-        <title>Diagnóstico Gratuito de IA | IntelliX.AI</title>
-        <meta name="description" content="Descubra em 5 minutos como a inteligência artificial pode transformar o seu negócio. Diagnóstico 100% gratuito e personalizado." />
-        <meta property="og:title" content="Diagnóstico Gratuito de IA | IntelliX.AI" />
-        <meta property="og:description" content="Descubra em 5 minutos como a inteligência artificial pode transformar o seu negócio." />
-        <meta property="og:url" content="https://intellixai.com.br/diagnostico" />
+        <title>
+          Diagnóstico Gratuito de IA | IntelliX.AI · Consultoria credenciada
+          MyHub.Solutions
+        </title>
+        <meta
+          name="description"
+          content="Responda em 5 minutos e descubra onde a IA tira trabalho manual e destrava vendas na sua empresa. Diagnóstico gratuito com consultor de IA credenciado pela MyHub.Solutions, do Grupo Primo."
+        />
+        <meta
+          property="og:title"
+          content="Diagnóstico Gratuito de IA | IntelliX.AI"
+        />
+        <meta
+          property="og:url"
+          content="https://intellixai.com.br/diagnostico"
+        />
         <link rel="canonical" href="https://intellixai.com.br/diagnostico" />
       </Helmet>
 
-      {/* Hero */}
       <section className="pt-20 pb-10 bg-[#060D1A] relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-accent/5 to-transparent pointer-events-none" />
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-2xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 bg-accent/10 border border-accent/25 rounded-full px-4 py-2 mb-6">
               <Sparkles className="w-3.5 h-3.5 text-accent" />
-              <span className="text-xs font-bold uppercase tracking-widest text-accent">100% Gratuito · 5 minutos</span>
+              <span className="text-xs font-bold uppercase tracking-widest text-accent">
+                Gratuito · 5 minutos
+              </span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-white mb-4">
-              Diagnóstico{" "}
-              <span className="gradient-text-gold">Inteligente</span>
+              Diagnóstico de <span className="gradient-text-gold">IA</span> para
+              a sua empresa
             </h1>
             <p className="text-white/55 text-lg leading-relaxed">
-              Responda 3 etapas rápidas. Com base no seu perfil, mapeamos qual frente IntelliX.AI gera mais resultado para o seu negócio — e agendamos uma conversa de 30 minutos para aprofundar.
+              Problema antes de produto. Responda 4 etapas rápidas: mapeamos
+              onde a IA gera resultado na sua operação e você sai com um horário
+              para o diagnóstico de 45 minutos com um consultor credenciado
+              MyHub.Solutions.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Form Section */}
       <section className="pb-24 bg-[#060D1A]">
         <div className="container mx-auto px-4">
           <div className="max-w-2xl mx-auto">
+            <StepIndicator current={step} />
 
-            <StepIndicator current={step} total={TOTAL_STEPS} />
+            <form onSubmit={handleSubmit} noValidate>
+              {/* honeypot anti-bot */}
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                value={f.website}
+                onChange={(e) => set("website", e.target.value)}
+              />
 
-            <form onSubmit={handleSubmit}>
               <div className="rounded-2xl border border-white/8 bg-white/4 p-7 md:p-10">
-
-                {/* ── Step 1: Quem você é ─────────────────────────────────── */}
                 {step === 1 && (
                   <div className="space-y-5">
                     <div className="mb-6">
-                      <h2 className="text-xl font-bold text-white">Quem você é</h2>
-                      <p className="text-sm text-white/40 mt-1">Dados de contato para agendar sua conversa.</p>
+                      <h2 className="text-xl font-bold text-white">
+                        Seu contato
+                      </h2>
+                      <p className="text-sm text-white/40 mt-1">
+                        Para o consultor falar com você.
+                      </p>
                     </div>
-
                     <div className="grid sm:grid-cols-2 gap-5">
                       <div>
-                        <Label htmlFor="nome" className={labelClass}>Nome completo *</Label>
-                        <Input id="nome" name="nome" value={formData.nome} onChange={handleChange}
-                          placeholder="Seu nome" required className={inputClass} />
+                        <Label htmlFor="nome" className={labelClass}>
+                          Nome completo *
+                        </Label>
+                        <Input
+                          id="nome"
+                          value={f.nome}
+                          onChange={(e) => set("nome", e.target.value)}
+                          placeholder="Seu nome"
+                          className={inputClass}
+                        />
                       </div>
                       <div>
-                        <Label htmlFor="empresa" className={labelClass}>Empresa *</Label>
-                        <Input id="empresa" name="empresa" value={formData.empresa} onChange={handleChange}
-                          placeholder="Nome da empresa" required className={inputClass} />
+                        <Label htmlFor="empresa" className={labelClass}>
+                          Empresa *
+                        </Label>
+                        <Input
+                          id="empresa"
+                          value={f.empresa}
+                          onChange={(e) => set("empresa", e.target.value)}
+                          placeholder="Nome da empresa"
+                          className={inputClass}
+                        />
                       </div>
                     </div>
-
                     <div>
-                      <Label className={labelClass}>Cargo *</Label>
-                      <Select value={formData.cargo} onValueChange={v => set("cargo", v)}>
-                        <SelectTrigger className={inputClass}>
-                          <SelectValue placeholder="Selecione seu cargo" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-[#0D1830] border-white/15">
-                          {cargos.map(c => <SelectItem key={c} value={c} className="text-white focus:bg-white/10">{c}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
+                      <Label htmlFor="cargo" className={labelClass}>
+                        Cargo ou função *
+                      </Label>
+                      <Input
+                        id="cargo"
+                        value={f.cargo}
+                        onChange={(e) => set("cargo", e.target.value)}
+                        placeholder="Ex.: Sócio, Diretor comercial"
+                        className={inputClass}
+                      />
                     </div>
-
                     <div className="grid sm:grid-cols-2 gap-5">
                       <div>
-                        <Label htmlFor="email" className={labelClass}>Email *</Label>
-                        <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange}
-                          placeholder="seu@email.com" required className={inputClass} />
+                        <Label htmlFor="email" className={labelClass}>
+                          E-mail profissional *
+                        </Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          value={f.email}
+                          onChange={(e) => set("email", e.target.value)}
+                          placeholder="voce@empresa.com.br"
+                          className={inputClass}
+                        />
                       </div>
                       <div>
-                        <Label htmlFor="whatsapp" className={labelClass}>WhatsApp *</Label>
-                        <Input id="whatsapp" name="whatsapp" value={formData.whatsapp} onChange={handleChange}
-                          placeholder="(00) 00000-0000" required className={inputClass} />
+                        <Label htmlFor="whatsapp" className={labelClass}>
+                          WhatsApp com DDD *
+                        </Label>
+                        <Input
+                          id="whatsapp"
+                          inputMode="tel"
+                          value={f.whatsapp}
+                          onChange={(e) => set("whatsapp", e.target.value)}
+                          placeholder="(81) 99999-9999"
+                          className={inputClass}
+                        />
                       </div>
                     </div>
                   </div>
                 )}
 
-                {/* ── Step 2: Sua empresa ─────────────────────────────────── */}
                 {step === 2 && (
                   <div className="space-y-5">
                     <div className="mb-6">
-                      <h2 className="text-xl font-bold text-white">Sua empresa</h2>
-                      <p className="text-sm text-white/40 mt-1">Contexto para entender sua operação atual.</p>
+                      <h2 className="text-xl font-bold text-white">
+                        Sua empresa
+                      </h2>
+                      <p className="text-sm text-white/40 mt-1">
+                        Contexto de porte e mercado.
+                      </p>
                     </div>
-
+                    <Campo
+                      label="Setor *"
+                      value={f.segmento}
+                      onChange={(v) => set("segmento", v)}
+                      opcoes={OPCOES.segmento}
+                    />
                     <div className="grid sm:grid-cols-2 gap-5">
-                      <div>
-                        <Label className={labelClass}>Segmento *</Label>
-                        <Select value={formData.segmento} onValueChange={v => set("segmento", v)}>
-                          <SelectTrigger className={inputClass}>
-                            <SelectValue placeholder="Selecione" />
-                          </SelectTrigger>
-                          <SelectContent className="bg-[#0D1830] border-white/15">
-                            {segmentos.map(s => <SelectItem key={s} value={s} className="text-white focus:bg-white/10">{s}</SelectItem>)}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label className={labelClass}>Tamanho da equipe *</Label>
-                        <Select value={formData.tamanho_empresa} onValueChange={v => set("tamanho_empresa", v)}>
-                          <SelectTrigger className={inputClass}>
-                            <SelectValue placeholder="Selecione" />
-                          </SelectTrigger>
-                          <SelectContent className="bg-[#0D1830] border-white/15">
-                            {tamanhos.map(t => <SelectItem key={t} value={t} className="text-white focus:bg-white/10">{t}</SelectItem>)}
-                          </SelectContent>
-                        </Select>
-                      </div>
+                      <Campo
+                        label="Número de pessoas *"
+                        value={f.tamanho}
+                        onChange={(v) => set("tamanho", v)}
+                        opcoes={OPCOES.tamanho}
+                      />
+                      <Campo
+                        label="Faturamento anual *"
+                        value={f.faturamento}
+                        onChange={(v) => set("faturamento", v)}
+                        opcoes={OPCOES.faturamento}
+                      />
                     </div>
-
-                    <div>
-                      <Label className={labelClass}>Faturamento anual estimado *</Label>
-                      <Select value={formData.faturamento_anual} onValueChange={v => set("faturamento_anual", v)}>
-                        <SelectTrigger className={inputClass}>
-                          <SelectValue placeholder="Selecione a faixa" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-[#0D1830] border-white/15">
-                          {faturamentos.map(f => <SelectItem key={f} value={f} className="text-white focus:bg-white/10">{f}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div>
-                      <Label className={labelClass}>Tipo de operação *</Label>
-                      <Select value={formData.tipo_operacao} onValueChange={v => set("tipo_operacao", v)}>
-                        <SelectTrigger className={inputClass}>
-                          <SelectValue placeholder="Selecione" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-[#0D1830] border-white/15">
-                          {operacoes.map(o => <SelectItem key={o} value={o} className="text-white focus:bg-white/10">{o}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div>
-                      <Label className={labelClass}>Qual é sua relação atual com IA? *</Label>
-                      <Select value={formData.usa_ia_hoje} onValueChange={v => set("usa_ia_hoje", v)}>
-                        <SelectTrigger className={inputClass}>
-                          <SelectValue placeholder="Selecione a opção mais próxima" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-[#0D1830] border-white/15">
-                          {maturidadesIA.map(m => <SelectItem key={m} value={m} className="text-white focus:bg-white/10">{m}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                    <Campo
+                      label="Para quem você vende? *"
+                      value={f.operacao}
+                      onChange={(v) => set("operacao", v)}
+                      opcoes={OPCOES.operacao}
+                    />
                   </div>
                 )}
 
-                {/* ── Step 3: O que precisa ───────────────────────────────── */}
                 {step === 3 && (
                   <div className="space-y-6">
-                    <div className="mb-6">
-                      <h2 className="text-xl font-bold text-white">O que você precisa</h2>
-                      <p className="text-sm text-white/40 mt-1">Isso define qual frente IntelliX.AI faz mais sentido para o seu caso.</p>
+                    <div className="mb-2">
+                      <h2 className="text-xl font-bold text-white">
+                        Sua operação comercial
+                      </h2>
+                      <p className="text-sm text-white/40 mt-1">
+                        Isso nos diz qual solução cabe no seu processo — e qual
+                        não cabe.
+                      </p>
                     </div>
-
-                    {/* Frentes de interesse — multi-select */}
-                    <div>
-                      <Label className={labelClass}>Por qual frente você se interessa? * <span className="text-white/35 font-normal">(pode selecionar mais de uma)</span></Label>
-                      <div className="grid sm:grid-cols-2 gap-3 mt-2">
-                        {frentes.map((frente) => {
-                          const isSelected = formData.frentes_interesse.includes(frente.value);
-                          return (
-                            <button
-                              key={frente.value}
-                              type="button"
-                              onClick={() => toggleFrente(frente.value)}
-                              className={`text-left p-4 rounded-xl border transition-[border-color,background-color] duration-200 ${
-                                isSelected ? frente.activeColor : frente.color
-                              }`}
-                            >
-                              <div className="flex items-center gap-2 mb-1.5">
-                                <frente.icon className={`w-4 h-4 ${isSelected ? frente.iconColor : "text-white/40"}`} />
-                                <span className={`text-sm font-bold ${isSelected ? "text-white" : "text-white/60"}`}>
-                                  {frente.label}
-                                </span>
-                                {isSelected && (
-                                  <CheckCircle2 className="w-4 h-4 text-accent ml-auto flex-shrink-0" />
-                                )}
-                              </div>
-                              <p className={`text-xs leading-relaxed ${isSelected ? "text-white/70" : "text-white/35"}`}>
-                                {frente.description}
-                              </p>
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <p className="text-xs text-white/30 mt-2">Não tem certeza? Selecione a que mais se aproxima — vamos ajustar na conversa.</p>
+                    <div className="grid sm:grid-cols-2 gap-5">
+                      <Campo
+                        label="Time de vendas *"
+                        value={f.timeVendas}
+                        onChange={(v) => set("timeVendas", v)}
+                        opcoes={OPCOES.timeVendas}
+                      />
+                      <Campo
+                        label="Ticket médio *"
+                        value={f.ticket}
+                        onChange={(v) => set("ticket", v)}
+                        opcoes={OPCOES.ticket}
+                      />
                     </div>
-
-                    <div>
-                      <Label className={labelClass}>Principal objetivo *</Label>
-                      <Select value={formData.objetivo_principal} onValueChange={v => set("objetivo_principal", v)}>
-                        <SelectTrigger className={inputClass}>
-                          <SelectValue placeholder="Selecione o objetivo" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-[#0D1830] border-white/15">
-                          {objetivos.map(o => <SelectItem key={o} value={o} className="text-white focus:bg-white/10">{o}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
+                    <Chips
+                      label="Por onde você vende e atende? *"
+                      hint="(marque todos)"
+                      opcoes={asChips(OPCOES.canais)}
+                      selecionados={f.canais}
+                      onToggle={(v) => toggle("canais", v)}
+                    />
+                    <div className="grid sm:grid-cols-2 gap-5">
+                      <Campo
+                        label="Conversas com clientes por dia *"
+                        value={f.volumeConversas}
+                        onChange={(v) => set("volumeConversas", v)}
+                        opcoes={OPCOES.volumeConversas}
+                      />
+                      <Campo
+                        label="Propostas enviadas por mês *"
+                        value={f.propostasMes}
+                        onChange={(v) => set("propostasMes", v)}
+                        opcoes={OPCOES.propostasMes}
+                      />
                     </div>
+                    <Chips
+                      label="Sistemas que você usa *"
+                      hint="(marque todos)"
+                      opcoes={asChips(OPCOES.sistemas)}
+                      selecionados={f.sistemas}
+                      onToggle={(v) => toggle("sistemas", v)}
+                    />
+                  </div>
+                )}
 
+                {step === 4 && (
+                  <div className="space-y-6">
+                    <div className="mb-2">
+                      <h2 className="text-xl font-bold text-white">
+                        Onde dói e o seu momento
+                      </h2>
+                      <p className="text-sm text-white/40 mt-1">
+                        Dor sem número não vira projeto. Seja direto.
+                      </p>
+                    </div>
+                    <Chips
+                      label="Maiores desafios hoje *"
+                      hint="(até 3)"
+                      opcoes={OPCOES.dores}
+                      max={3}
+                      selecionados={f.dores}
+                      onToggle={(v) => toggle("dores", v, 3)}
+                    />
                     <div>
-                      <Label htmlFor="dores_principais" className={labelClass}>
-                        Descreva seu principal gargalo ou dor hoje *
+                      <Label htmlFor="gargalo" className={labelClass}>
+                        Qual é o maior gargalo? Conte o último caso real. *
                       </Label>
                       <Textarea
-                        id="dores_principais"
-                        name="dores_principais"
-                        value={formData.dores_principais}
-                        onChange={handleChange}
-                        placeholder="Ex: Perco muito tempo com relatórios manuais toda semana. Minha equipe não consegue acompanhar o volume de atendimento..."
+                        id="gargalo"
                         rows={4}
-                        required
+                        value={f.gargalo}
+                        onChange={(e) => set("gargalo", e.target.value)}
+                        placeholder="Ex.: Recebemos uns 60 pedidos de orçamento por semana no WhatsApp, metade fica sem resposta até o dia seguinte e perdemos para o concorrente..."
                         className={`${inputClass} h-auto resize-none`}
                       />
                     </div>
-
-                    <div>
-                      <Label className={labelClass}>Em que prazo você quer começar? *</Label>
-                      <Select value={formData.urgencia} onValueChange={v => set("urgencia", v)}>
-                        <SelectTrigger className={inputClass}>
-                          <SelectValue placeholder="Selecione o prazo" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-[#0D1830] border-white/15">
-                          {urgencias.map(u => <SelectItem key={u} value={u} className="text-white focus:bg-white/10">{u}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
+                    <div className="grid sm:grid-cols-2 gap-5">
+                      <Campo
+                        label="Quanto esse problema custa por mês? *"
+                        value={f.custoDor}
+                        onChange={(v) => set("custoDor", v)}
+                        opcoes={OPCOES.custoDor}
+                      />
+                      <Campo
+                        label="Já tentou resolver? *"
+                        value={f.jaTentou}
+                        onChange={(v) => set("jaTentou", v)}
+                        opcoes={OPCOES.jaTentou}
+                      />
                     </div>
+                    <div className="grid sm:grid-cols-3 gap-5">
+                      <Campo
+                        label="Quem decide? *"
+                        value={f.decisor}
+                        onChange={(v) => set("decisor", v)}
+                        opcoes={OPCOES.decisor}
+                      />
+                      <Campo
+                        label="Orçamento *"
+                        value={f.orcamento}
+                        onChange={(v) => set("orcamento", v)}
+                        opcoes={OPCOES.orcamento}
+                      />
+                      <Campo
+                        label="Quando começar? *"
+                        value={f.prazo}
+                        onChange={(v) => set("prazo", v)}
+                        opcoes={OPCOES.prazo}
+                      />
+                    </div>
+                    <Campo
+                      label="Como conheceu a IntelliX.AI?"
+                      value={f.comoConheceu}
+                      onChange={(v) => set("comoConheceu", v)}
+                      opcoes={OPCOES.comoConheceu}
+                      placeholder="Opcional"
+                    />
 
-                    <div>
-                      <Label className={labelClass}>Como conheceu a IntelliX.AI?</Label>
-                      <Select value={formData.como_conheceu} onValueChange={v => set("como_conheceu", v)}>
-                        <SelectTrigger className={inputClass}>
-                          <SelectValue placeholder="Selecione (opcional)" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-[#0D1830] border-white/15">
-                          {comoConheceu.map(c => <SelectItem key={c} value={c} className="text-white focus:bg-white/10">{c}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
+                    <div className="space-y-3 pt-2 border-t border-white/8">
+                      <label className="flex items-start gap-3 cursor-pointer">
+                        <Checkbox
+                          checked={f.consentLgpd}
+                          onCheckedChange={(v) =>
+                            set("consentLgpd", v === true)
+                          }
+                          className="mt-0.5 border-white/30"
+                        />
+                        <span className="text-xs text-white/55 leading-relaxed">
+                          Autorizo a IntelliX.AI a usar estes dados para
+                          analisar meu diagnóstico e entrar em contato sobre
+                          ele, conforme a{" "}
+                          <Link
+                            to="/privacidade"
+                            className="text-accent underline"
+                          >
+                            Política de Privacidade
+                          </Link>
+                          . *
+                        </span>
+                      </label>
+                      <label className="flex items-start gap-3 cursor-pointer">
+                        <Checkbox
+                          checked={f.optInWhatsapp}
+                          onCheckedChange={(v) =>
+                            set("optInWhatsapp", v === true)
+                          }
+                          className="mt-0.5 border-white/30"
+                        />
+                        <span className="text-xs text-white/55 leading-relaxed">
+                          Aceito receber o contato e lembretes da reunião pelo
+                          WhatsApp.
+                        </span>
+                      </label>
                     </div>
                   </div>
                 )}
 
-                {/* ── Navigation ──────────────────────────────────────────── */}
+                {erro && (
+                  <p className="mt-6 text-sm text-red-400" role="alert">
+                    {erro}
+                  </p>
+                )}
+
                 <div className="flex justify-between items-center mt-8 pt-6 border-t border-white/8">
                   {step > 1 ? (
                     <Button
                       type="button"
                       variant="outline"
-                      onClick={() => setStep(s => s - 1)}
+                      onClick={() => {
+                        setStep((s) => s - 1);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
                       className="border-white/15 text-white/60 hover:border-white/30 hover:text-white hover:bg-white/5"
                     >
-                      <ArrowLeft className="w-4 h-4 mr-2" />
-                      Voltar
+                      <ArrowLeft className="w-4 h-4 mr-2" /> Voltar
                     </Button>
                   ) : (
                     <div />
                   )}
 
-                  {step < TOTAL_STEPS ? (
+                  {step < STEPS.length ? (
                     <Button
                       type="button"
-                      onClick={() => setStep(s => s + 1)}
-                      disabled={!isCurrentStepValid}
-                      className="bg-gradient-to-r from-accent to-yellow-400 text-accent-foreground font-bold px-6 shadow-[0_0_20px_hsl(var(--accent)/0.35)] hover:shadow-[0_0_30px_hsl(var(--accent)/0.55)] transition-[box-shadow,opacity] duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none group"
+                      onClick={() => {
+                        setStep((s) => s + 1);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      disabled={!validos[step - 1]}
+                      className="bg-gradient-to-r from-accent to-yellow-400 text-accent-foreground font-bold px-6 disabled:opacity-40 group"
                     >
-                      Próximo
+                      Próximo{" "}
                       <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                     </Button>
                   ) : (
                     <Button
                       type="submit"
-                      disabled={!step3Valid}
-                      className="bg-gradient-to-r from-accent to-yellow-400 text-accent-foreground font-bold px-6 shadow-[0_0_20px_hsl(var(--accent)/0.35)] hover:shadow-[0_0_30px_hsl(var(--accent)/0.55)] transition-[box-shadow,opacity] duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none group"
+                      disabled={!validos[3] || enviando}
+                      className="bg-gradient-to-r from-accent to-yellow-400 text-accent-foreground font-bold px-6 disabled:opacity-40"
                     >
-                      <MessageCircle className="w-4 h-4 mr-2" />
-                      Enviar e continuar no WhatsApp
-                      <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                      {enviando ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      ) : (
+                        <CalendarCheck className="w-4 h-4 mr-2" />
+                      )}
+                      {enviando ? "Enviando..." : "Ver resultado e agendar"}
                     </Button>
                   )}
                 </div>
-
               </div>
             </form>
 
-            <p className="text-xs text-white/25 text-center mt-5">
-              Seus dados são usados exclusivamente para personalizar a conversa. Sem spam, sem lista de e-mail.
+            <p className="text-xs text-white/30 text-center mt-5 flex items-center justify-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5" /> Dados tratados conforme a
+              LGPD. Sem spam e sem venda de lista.
             </p>
-
           </div>
         </div>
       </section>
