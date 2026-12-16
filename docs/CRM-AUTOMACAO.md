@@ -42,26 +42,37 @@ Quente ≥ 70 (SLA 1h útil), morno 45–69 (mesmo dia), frio < 45 (48h ou nutri
 
 ## Setup (ordem)
 
-1. **Banco** — ✅ aplicada em 16/12/2026 no Lovable Cloud (projeto `5685b0d5-…`, Supabase `wnxwcgyoicyywmutwufd`), versão do arquivo no commit `f345e90`, em transação única. Verificado: RLS habilitado e forçado nas 7 tabelas, `anon` sem SELECT/INSERT, `authenticated` sem DELETE em `leads`, funções SECURITY DEFINER com `search_path` vazio e sem EXECUTE para `anon`, views com `security_invoker`. O arquivo é idempotente: reaplicar não quebra nada.
-2. **Admin do painel** — criar usuário em Authentication → Users (senha forte + MFA) e rodar:
+O CRM roda num **Supabase próprio da IntelliX** (`bndbtaaqxmhuectubvqj`), fora do Lovable Cloud.
+O código usa apenas `src/integrations/crm/` — os arquivos de `src/integrations/supabase/` são do Lovable e não são usados pelo CRM.
+
+1. **Banco** — no projeto `bndbtaaqxmhuectubvqj`: SQL Editor → colar o conteúdo inteiro de
+   `supabase/migrations/20261216120000_crm_assessment_leads.sql` → Run. (Arquivo idempotente: rodar de novo não quebra.)
+2. **Auth** — Authentication → Sign In / Providers: desligar “Allow new users to sign up”. Depois Users → Add user
+   (e-mail + senha forte, “Auto confirm”) e rodar:
    ```sql
-   insert into public.crm_admins (user_id) select id from auth.users where email = 'SEU_EMAIL';
+   insert into public.crm_admins (user_id)
+   select id from auth.users where lower(email) = 'SEU_EMAIL' on conflict do nothing;
    ```
-   Desative o cadastro público (Authentication → Providers → Email → “Allow new users to sign up” = off).
-3. **Variáveis do servidor (Lovable Cloud / Cloudflare — nunca com prefixo `VITE_`)**
-   | Variável | Uso |
-   |---|---|
-   | `SUPABASE_SERVICE_ROLE_KEY` | gravação do lead pela server function (já existe no Lovable Cloud) |
-   | `NEON_DATABASE_URL` | leitura do blog no servidor (substitui a antiga `VITE_NEON_DATABASE_URL`, que vazava no navegador) — use a senha **nova** após a rotação |
-   | `BOOKING_URL` | link do Cal.com do evento “Diagnóstico de IA · 45 min” |
-   | `N8N_LEAD_WEBHOOK_URL` | URL de produção do webhook `intellix-lead` |
-   | `N8N_WEBHOOK_SECRET` | segredo HMAC compartilhado com o n8n (32+ caracteres aleatórios) |
-4. **n8n** — importar `n8n/lead-diagnostico-cadencia.json` e `n8n/calcom-reunioes.json`. Variáveis de ambiente do n8n:
-   `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `N8N_WEBHOOK_SECRET`, `EVOLUTION_API_URL`, `EVOLUTION_API_KEY`,
-   `EVOLUTION_INSTANCE`, `CONSULTOR_WHATSAPP` (só dígitos, com DDI), `CALCOM_WEBHOOK_SECRET` e
-   `NODE_FUNCTION_ALLOW_BUILTIN=crypto` (para validar as assinaturas). Ative os workflows só depois de testar.
+3. **Variáveis do site** (Lovable → Settings/Secrets, ou no provedor de hospedagem):
+   | Variável | Onde | Valor |
+   |---|---|---|
+   | `CRM_SUPABASE_URL` | servidor | `https://bndbtaaqxmhuectubvqj.supabase.co` |
+   | `CRM_SUPABASE_SERVICE_ROLE_KEY` | servidor (**segredo**, nunca com `VITE_`) | Project Settings → API Keys → secret / service_role |
+   | `VITE_CRM_SUPABASE_URL` | navegador | mesma URL |
+   | `VITE_CRM_SUPABASE_PUBLISHABLE_KEY` | navegador | publishable / anon key (pública; o RLS protege) |
+   | `BOOKING_URL` | servidor | link do Cal.com do evento “Diagnóstico de IA · 45 min” |
+   | `N8N_LEAD_WEBHOOK_URL` / `N8N_WEBHOOK_SECRET` | servidor | webhook `intellix-lead` + segredo HMAC (32+ caracteres) |
+   | `NEON_DATABASE_URL` | servidor | só para o blog, com a senha nova do Neon |
+   Se o Lovable não repassar variáveis personalizadas às server functions, o formulário mostra “Não foi possível salvar” e o log registra `CRM não configurado` — nesse caso, hospedar o build (Cloudflare Workers, já gerado pelo `vite build`) com essas variáveis.
+4. **n8n** — importar `n8n/lead-diagnostico-cadencia.json` e `n8n/calcom-reunioes.json`. Variáveis do n8n:
+   `SUPABASE_URL` (= URL do CRM), `SUPABASE_SERVICE_ROLE_KEY` (= service role do CRM), `N8N_WEBHOOK_SECRET`, `EVOLUTION_API_URL`,
+   `EVOLUTION_API_KEY`, `EVOLUTION_INSTANCE`, `CONSULTOR_WHATSAPP` (só dígitos, com DDI), `CALCOM_WEBHOOK_SECRET` e
+   `NODE_FUNCTION_ALLOW_BUILTIN=crypto`. Ative os workflows só depois de testar.
 5. **Cal.com** — evento de 45 min com pergunta “Quem mais participa da decisão?”; webhook para `.../webhook/intellix-calcom`
-   com BOOKING_CREATED, BOOKING_RESCHEDULED e BOOKING_CANCELLED e o mesmo secret. Lembretes de e-mail/SMS ficam no próprio Cal.com.
+   com BOOKING_CREATED, BOOKING_RESCHEDULED e BOOKING_CANCELLED e o mesmo secret.
+
+> Histórico: a migration chegou a ser aplicada também no Lovable Cloud (16/12/2026). Essas tabelas estão vazias e não são usadas;
+> remover depois que o banco próprio estiver validado.
 
 ## WhatsApp: decisão a tomar
 

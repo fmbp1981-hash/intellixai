@@ -1,6 +1,6 @@
 // SERVER ONLY — nunca importar em componente. Usa service role (bypassa RLS).
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import type { Json } from "@/integrations/supabase/types";
+import { crmAdmin as supabaseAdmin } from "@/integrations/crm/client.server";
+import type { Json } from "@/integrations/crm/types";
 import {
   ASSESSMENT_VERSION,
   CONSENT_VERSION,

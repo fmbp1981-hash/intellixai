@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Helmet } from "@/lib/helmet-compat";
-import { supabase } from "@/integrations/supabase/client";
-import type { Database, Tables } from "@/integrations/supabase/types";
+import { crm as supabase, crmConfigurado } from "@/integrations/crm/client";
+import type { Database, Tables } from "@/integrations/crm/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -446,6 +446,15 @@ export default function Painel() {
     new Date(l.proxima_acao_em) < new Date() &&
     !["ganho", "perdido", "desqualificado", "nutricao"].includes(l.status);
 
+  if (!crmConfigurado)
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#060D1A] px-4 text-center">
+        <p className="text-white/60 max-w-md">
+          CRM não configurado: defina VITE_CRM_SUPABASE_URL e
+          VITE_CRM_SUPABASE_PUBLISHABLE_KEY no ambiente do site.
+        </p>
+      </div>
+    );
   if (sessao === null) return <div className="min-h-screen bg-[#060D1A]" />;
   if (!sessao) return <Login onOk={() => setSessao(true)} />;
 
