@@ -92,18 +92,24 @@ create table if not exists public.leads (
 
   -- contato (PII)
   nome                  text not null check (char_length(nome) between 2 and 120),
-  email                 text not null unique check (char_length(email) <= 254 and email = lower(email)),
+  email                 text unique check (email is null or (char_length(email) <= 254 and email = lower(email))),
   whatsapp              text not null check (whatsapp ~ '^[0-9]{10,15}$'), -- só dígitos, com DDI
   cargo                 text,
 
   -- empresa
-  empresa               text not null check (char_length(empresa) between 1 and 160),
+  empresa               text check (empresa is null or char_length(empresa) between 1 and 160),
   segmento              text,
   tamanho_empresa       text,
   faturamento_faixa     text,
   tipo_operacao         text,
 
-  -- pipeline
+  -- origem do cadastro no site
+  formulario            text not null default 'diagnostico'
+                        check (formulario in ('diagnostico', 'contato_rapido')),
+  pagina_origem         text,                 -- home, contato, agentes-ia...
+
+  -- pipeline (cliente = status 'ganho')
+  cliente_desde         timestamptz,
   status                public.lead_status not null default 'novo',
   temperatura           public.lead_temperatura,
   score                 smallint check (score between 0 and 100),
@@ -128,16 +134,41 @@ create table if not exists public.leads (
   anonimizado_em        timestamptz
 );
 
--- Um lead por e-mail (resolve a duplicidade citada no onboarding MyHub:
--- reenvio do assessment atualiza o lead e cria novo assessment).
+-- Um lead por e-mail; contato rápido (sem e-mail) é deduplicado pelo WhatsApp no servidor.
 -- (unicidade garantida pela constraint UNIQUE em email, que é sempre minúsculo)
 create index if not exists leads_status_idx on public.leads (status);
+create index if not exists leads_whatsapp_idx on public.leads (whatsapp);
 create index if not exists leads_created_at_idx on public.leads (created_at desc);
 create index if not exists leads_proxima_acao_idx on public.leads (proxima_acao_em) where proxima_acao_em is not null;
 
 drop trigger if exists leads_updated_at on public.leads;
 create trigger leads_updated_at before update on public.leads
   for each row execute function public.set_updated_at();
+
+-- Lead vira cliente: registra a data da conversão uma única vez
+create or replace function public.set_cliente_desde()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.status = 'ganho' and new.cliente_desde is null then
+    new.cliente_desde = now();
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists leads_cliente_desde on public.leads;
+create trigger leads_cliente_desde before insert or update of status on public.leads
+  for each row execute function public.set_cliente_desde();
+
+-- Visão de clientes (security_invoker: respeita o RLS de quem consulta)
+create or replace view public.crm_clientes
+with (security_invoker = true) as
+select id, nome, email, whatsapp, empresa, cargo, segmento, solucoes_recomendadas, responsavel, cliente_desde
+from public.leads
+where status = 'ganho' and anonimizado_em is null;
 
 -- ─── ASSESSMENTS (respostas do diagnóstico, versionadas) ────────────────────
 create table if not exists public.assessments (
@@ -282,7 +313,7 @@ begin
 
   update public.leads set
     nome = 'Anonimizado',
-    email = 'anonimizado+' || id::text || '@invalid.local',
+    email = null,
     whatsapp = '0000000000',
     cargo = null,
     empresa = 'Anonimizado',
@@ -314,6 +345,8 @@ group by status;
 
 revoke all on public.crm_funil from anon;
 grant select on public.crm_funil to authenticated;
+revoke all on public.crm_clientes from anon;
+grant select on public.crm_clientes to authenticated;
 
 -- ─── PÓS-MIGRATION (manual, uma vez) ────────────────────────────────────────
 -- 1) Crie seu usuário em Authentication → Users (e-mail + senha forte, MFA recomendado).

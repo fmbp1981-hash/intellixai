@@ -1,5 +1,12 @@
 # CRM local + automação de leads (fluxo MyHub replicado)
 
+**Escopo do banco (Supabase):** somente leads e clientes que chegam pelo site.
+- `/diagnostico` → lead completo (`formulario = 'diagnostico'`) com assessment, score e recomendações.
+- Formulário “Fale com a equipe” (home e `/contato`) → lead rápido (`formulario = 'contato_rapido'`, só nome + WhatsApp), alerta ao consultor, sem cadência automática.
+- O mesmo WhatsApp/e-mail nunca gera dois cadastros: quem fez contato rápido e depois o diagnóstico é atualizado no mesmo lead.
+- **Cliente = lead com status `ganho`.** `cliente_desde` é preenchido automaticamente; a view `crm_clientes` lista a carteira.
+- O blog continua no Neon, fora deste banco.
+
 Enquanto não há acesso ao back-office MyHub, este é o pipeline local da IntelliX.AI.
 Ele espelha o processo comercial MyHub (Dia 2 / roteiro de qualificação e discovery):
 

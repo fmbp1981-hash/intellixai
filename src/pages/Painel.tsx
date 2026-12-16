@@ -41,7 +41,7 @@ const STATUS: { v: Status; l: string; cor: string }[] = [
   { v: "requisitos_mapeados", l: "Requisitos mapeados", cor: "bg-indigo-500" },
   { v: "proposta_enviada", l: "Proposta enviada", cor: "bg-amber-500" },
   { v: "negociacao", l: "Negociação", cor: "bg-orange-500" },
-  { v: "ganho", l: "Ganho", cor: "bg-emerald-500" },
+  { v: "ganho", l: "Cliente (ganho)", cor: "bg-emerald-500" },
   { v: "perdido", l: "Perdido", cor: "bg-red-500" },
   { v: "desqualificado", l: "Desqualificado", cor: "bg-zinc-600" },
   { v: "nutricao", l: "Nutrição", cor: "bg-teal-700" },
@@ -195,7 +195,10 @@ function Detalhe({
   const recs = (lead.solucoes_recomendadas as SolucaoSlug[])
     .map((s) => SOLUCAO_POR_SLUG[s]?.nome)
     .filter(Boolean);
-  const msg = `Oi, ${primeiroNome}! Aqui é o Felipe, da IntelliX.AI, consultoria de IA credenciada pela MyHub.Solutions, do Grupo Primo. Recebi seu diagnóstico da ${lead.empresa} e já vi alguns pontos onde a IA pode ajudar. Podemos marcar a conversa de 45 minutos? Tenho horário amanhã às 10h ou às 15h.`;
+  const msg =
+    lead.formulario === "contato_rapido"
+      ? `Oi, ${primeiroNome}! Aqui é o Felipe, da IntelliX.AI, consultoria de IA credenciada pela MyHub.Solutions, do Grupo Primo. Recebi seu contato pelo site. Para eu já chegar na conversa com hipóteses para o seu negócio, você consegue responder este diagnóstico de 5 minutos? https://intellixai.com.br/diagnostico?origem=whatsapp`
+      : `Oi, ${primeiroNome}! Aqui é o Felipe, da IntelliX.AI, consultoria de IA credenciada pela MyHub.Solutions, do Grupo Primo. Recebi seu diagnóstico${lead.empresa ? ` da ${lead.empresa}` : ""} e já vi alguns pontos onde a IA pode ajudar. Podemos marcar a conversa de 45 minutos? Tenho horário amanhã às 10h ou às 15h.`;
   const respostas = (assessment?.respostas ?? {}) as Record<string, unknown>;
 
   return (
@@ -211,10 +214,11 @@ function Detalhe({
           <div>
             <h2 className="text-2xl font-bold text-white">{lead.nome}</h2>
             <p className="text-white/50">
-              {lead.cargo} · {lead.empresa}
+              {[lead.cargo, lead.empresa].filter(Boolean).join(" · ") ||
+                "Contato rápido pelo site"}
             </p>
             <p className="text-sm text-white/40 mt-1">
-              {lead.email} · +{lead.whatsapp}
+              {lead.email ?? "sem e-mail"} · +{lead.whatsapp}
             </p>
           </div>
           <button onClick={onClose} className="text-white/50 hover:text-white">
@@ -432,7 +436,7 @@ export default function Painel() {
     (l) =>
       (filtro === "todos" || l.status === filtro) &&
       (!busca ||
-        `${l.nome} ${l.empresa} ${l.email}`
+        `${l.nome} ${l.empresa ?? ""} ${l.email ?? ""} ${l.whatsapp}`
           .toLowerCase()
           .includes(busca.toLowerCase())),
   );
@@ -528,7 +532,15 @@ export default function Painel() {
                 >
                   <td className="p-3">
                     <p className="font-semibold">{l.nome}</p>
-                    <p className="text-white/40 text-xs">{l.empresa}</p>
+                    <p className="text-white/40 text-xs">
+                      {l.empresa ?? "—"} ·{" "}
+                      {l.formulario === "contato_rapido"
+                        ? `contato (${l.pagina_origem ?? "site"})`
+                        : "diagnóstico"}
+                      {l.cliente_desde
+                        ? ` · cliente desde ${new Date(l.cliente_desde).toLocaleDateString("pt-BR")}`
+                        : ""}
+                    </p>
                   </td>
                   <td className="p-3">
                     <span className="font-bold">{l.score ?? "—"}</span>{" "}

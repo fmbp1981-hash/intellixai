@@ -113,14 +113,17 @@ export type Database = {
       }
       leads: {
         Row: {
+          formulario: string
+          pagina_origem: string | null
+          cliente_desde: string | null
           id: string
           created_at: string
           updated_at: string
           nome: string
-          email: string
+          email: string | null
           whatsapp: string
           cargo: string | null
-          empresa: string
+          empresa: string | null
           segmento: string | null
           tamanho_empresa: string | null
           faturamento_faixa: string | null
@@ -145,14 +148,17 @@ export type Database = {
           anonimizado_em: string | null
         }
         Insert: {
+          formulario?: string
+          pagina_origem?: string | null
+          cliente_desde?: string | null
           id?: string
           created_at?: string
           updated_at?: string
           nome: string
-          email: string
+          email?: string | null
           whatsapp: string
           cargo?: string | null
-          empresa: string
+          empresa?: string | null
           segmento?: string | null
           tamanho_empresa?: string | null
           faturamento_faixa?: string | null
@@ -177,14 +183,17 @@ export type Database = {
           anonimizado_em?: string | null
         }
         Update: {
+          formulario?: string
+          pagina_origem?: string | null
+          cliente_desde?: string | null
           id?: string
           created_at?: string
           updated_at?: string
           nome?: string
-          email?: string
+          email?: string | null
           whatsapp?: string
           cargo?: string | null
-          empresa?: string
+          empresa?: string | null
           segmento?: string | null
           tamanho_empresa?: string | null
           faturamento_faixa?: string | null
@@ -404,6 +413,21 @@ export type Database = {
       }
     }
     Views: {
+      crm_clientes: {
+        Row: {
+          id: string | null
+          nome: string | null
+          email: string | null
+          whatsapp: string | null
+          empresa: string | null
+          cargo: string | null
+          segmento: string | null
+          solucoes_recomendadas: string[] | null
+          responsavel: string | null
+          cliente_desde: string | null
+        }
+        Relationships: []
+      }
       crm_funil: {
         Row: {
           status: Database["public"]["Enums"]["lead_status"] | null
