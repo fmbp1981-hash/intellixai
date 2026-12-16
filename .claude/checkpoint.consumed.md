@@ -7,36 +7,28 @@ checkpoint: true
 
 # Checkpoint de Contexto -- intellixai-3d625a
 
-**Gerado em:** 2026-12-16 15:15
+**Gerado em:** 2026-12-16 18:19
 **Tipo:** CHECKPOINT (context clear intencional)
-**Fase IntelliX:** `None`
+**Fase IntelliX:** `nao definida`
 
 ## Foco da Ultima Sessao
-Reposicionar site IntelliX como consultoria credenciada MyHub.Solutions (Grupo Primo) + CRM local de leads do diagnostico. Feito: migration supabase/migrations/20261216120000_crm_assessment_leads.sql, src/data/solucoesMyHub.ts, src/validations/assessment.ts, src/services/assessmentScoring.ts, src/server/leads.server.ts + assessment.functions.ts, novo src/pages/Diagnostico.tsx, AgentesIA.tsx, Privacidade.tsx, MyHubSection/AgentesSection na home, Header/Hero ajustados, rotas agentes-ia/privacidade/painel criadas.
+Aplicando migration supabase/migrations/20261216120000_crm_assessment_leads.sql (commit f345e90) no banco do projeto Lovable 5685b0d5-58e3-4579-aa19-fb1a606a1dd4 (Supabase wnxwcgyoicyywmutwufd) via mcp Lovable query_database. Banco tinha só blog_posts.
 
 ## Pendencias -- Retomar Aqui
-- [ ] Criar src/pages/Painel.tsx (login Supabase + lista de leads via RLS crm_admins), workflow n8n em n8n/lead-automation.json, docs/CRM-AUTOMACAO.md, testar scoring, vite build, commit e push na branch claude/exciting-pascal-unliyq.
+- [ ] Executar o SQL do arquivo via query_database, depois verificar tabelas, RLS forçado, policies, grants anon e funções; orientar criação do admin em crm_admins.
 
 ## Concluido na Ultima Sessao
-- [x] backend+site
+- [x] Site MyHub, CRM, fix Neon, leads/clientes, migration validada em PGlite
 
 ## Arquivos Tocados
-- `supabase/migrations/20261216120000_crm_assessment_leads.sql`
-- `src/data/solucoesMyHub.ts`
-- `src/validations/assessment.ts`
-- `src/services/assessmentScoring.ts`
-- `src/pages/Diagnostico.tsx`
-- `src/components/home/MyHubSection.tsx`
-- `src/components/home/AgentesSection.tsx`
-- `src/pages/AgentesIA.tsx`
-- `src/pages/Privacidade.tsx`
+- Nenhum arquivo rastreado
 
 ## Decisoes Tecnicas Registradas
-- [15:15] Score calculado no servidor; sem preço/percentual no site (regra MyHub); anon sem acesso, admin via crm_admins
+- [18:19] Aplicar SQL exato via query_database (idempotente) em vez do agente Lovable reescrever
 
 ## Como Retomar
 ```
 # Projeto: intellixai (abra a sessao na raiz do projeto)
-# Fase: None
-# Proximo passo: Criar src/pages/Painel.tsx (login Supabase + lista de leads via RLS crm_admins), workflow n8n em n8n/lead-automation.json, docs/CRM-AUTOMACAO.md, testar scoring, vite build, commit e push na branch claude/exciting-pascal-unliyq.
+# Fase: nao definida
+# Proximo passo: Executar o SQL do arquivo via query_database, depois verificar tabelas, RLS forçado, policies, grants anon e funções; orientar criação do admin em crm_admins.
 ```
