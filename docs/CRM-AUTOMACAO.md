@@ -42,7 +42,7 @@ Quente ≥ 70 (SLA 1h útil), morno 45–69 (mesmo dia), frio < 45 (48h ou nutri
 
 ## Setup (ordem)
 
-1. **Banco** — aplicar `supabase/migrations/20261216120000_crm_assessment_leads.sql` no Supabase do projeto (via Lovable: “apply migration”, ou SQL editor).
+1. **Banco** — ✅ aplicada em 16/12/2026 no Lovable Cloud (projeto `5685b0d5-…`, Supabase `wnxwcgyoicyywmutwufd`), versão do arquivo no commit `f345e90`, em transação única. Verificado: RLS habilitado e forçado nas 7 tabelas, `anon` sem SELECT/INSERT, `authenticated` sem DELETE em `leads`, funções SECURITY DEFINER com `search_path` vazio e sem EXECUTE para `anon`, views com `security_invoker`. O arquivo é idempotente: reaplicar não quebra nada.
 2. **Admin do painel** — criar usuário em Authentication → Users (senha forte + MFA) e rodar:
    ```sql
    insert into public.crm_admins (user_id) select id from auth.users where email = 'SEU_EMAIL';
