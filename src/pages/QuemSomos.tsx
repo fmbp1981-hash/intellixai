@@ -1,3 +1,5 @@
+import { MyHubSeal } from "@/components/myhub/MyHubBrand";
+import { MyHubSection } from "@/components/home/MyHubSection";
 import { Layout } from "@/components/layout/Layout";
 import { Helmet } from "@/lib/helmet-compat";
 import { Link } from "@/lib/router-compat";
@@ -40,18 +42,20 @@ const badges = [
   { icon: GraduationCap, label: "Eng. Mecatrônico" },
   { icon: Award, label: "MBA IA para Negócios — Faculdade Exame" },
   { icon: Briefcase, label: "+18 anos de experiência operacional" },
+  { icon: Award, label: "Consultor de IA certificado · MyHub.Solutions" },
 ];
 
 export default function QuemSomos() {
   return (
     <Layout>
       <Helmet>
-        <title>Quem Somos | IntelliX.AI - Automação e IA para Empresas</title>
-        <meta name="description" content="Conheça a IntelliX.AI: empresa especializada em automação inteligente e agentes de IA com resultado mensurável para PMEs brasileiras." />
-        <meta property="og:title" content="Quem Somos | IntelliX.AI - Automação e IA para Empresas" />
-        <meta property="og:description" content="Conheça a IntelliX.AI: empresa especializada em automação inteligente e agentes de IA com resultado mensurável para PMEs brasileiras." />
+        <title>Quem Somos | IntelliX.AI · Consultoria de IA credenciada MyHub.Solutions</title>
+        <meta name="description" content="Conheça a IntelliX.AI: consultoria de IA credenciada pela MyHub.Solutions, a consultoria de IA do Grupo Primo. Diagnóstico, agentes de IA e capacitação com resultado mensurável." />
+        <meta property="og:title" content="Quem Somos | IntelliX.AI · Consultoria de IA credenciada MyHub.Solutions" />
+        <meta property="og:description" content="Conheça a IntelliX.AI: consultoria de IA credenciada pela MyHub.Solutions, a consultoria de IA do Grupo Primo. Diagnóstico, agentes de IA e capacitação com resultado mensurável." />
         <meta property="og:type" content="website" />
-        <link rel="canonical" href="https://intellixai.lovable.app/quem-somos" />
+        <meta property="og:image" content="https://intellixai.com.br/equipe/felipe-maranhao.jpg" />
+        <link rel="canonical" href="https://intellixai.com.br/quem-somos" />
       </Helmet>
 
       {/* Hero */}
@@ -68,9 +72,11 @@ export default function QuemSomos() {
               <span className="gradient-text-gold">IntelliX</span>
               <span className="gradient-text">.AI</span>
             </h1>
-            <p className="text-xl text-white/55 leading-relaxed">
-              Empresa de inteligência artificial aplicada — transformamos operações em resultados mensuráveis através de soluções específicas para cada negócio.
+            <p className="text-xl text-white/55 leading-relaxed mb-8">
+              Consultoria de inteligência artificial aplicada a negócio, credenciada pela MyHub.Solutions, a consultoria de IA do Grupo Primo.
+              Do diagnóstico à implantação de agentes de IA e à capacitação das equipes, transformamos operação em resultado mensurável.
             </p>
+            <MyHubSeal />
           </AnimatedSection>
         </div>
       </section>
@@ -159,18 +165,24 @@ export default function QuemSomos() {
 
                 {/* Avatar */}
                 <div className="flex-shrink-0">
-                  <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-accent/25 to-primary/15 border border-accent/30 flex items-center justify-center">
-                    <span className="text-2xl font-black gradient-text-gold">FM</span>
-                  </div>
+                  <img
+                    src="/equipe/felipe-maranhao.jpg"
+                    alt="Felipe Maranhão, fundador e CEO da IntelliX.AI"
+                    width={640}
+                    height={640}
+                    loading="lazy"
+                    className="w-40 h-40 md:w-48 md:h-48 rounded-2xl object-cover border border-accent/30 shadow-[0_0_40px_hsl(var(--primary)/0.25)]"
+                  />
                 </div>
 
                 {/* Bio */}
                 <div className="flex-1">
                   <h3 className="text-2xl font-bold text-white mb-1">Felipe Maranhão</h3>
-                  <p className="text-accent font-semibold mb-5">Fundador & CEO — IntelliX.AI</p>
+                  <p className="text-accent font-semibold mb-1">Fundador & CEO — IntelliX.AI</p>
+                  <p className="text-sm text-cyan-300/80 font-medium mb-5">Consultor de IA certificado pela MyHub.Solutions · Grupo Primo</p>
 
                   <p className="text-white/60 text-base leading-relaxed mb-4">
-                    Engenheiro Mecatrônico com MBA em Inteligência Artificial para Negócios pela Faculdade Exame e mais de 18 anos de experiência em operações industriais e empresariais. Construiu a IntelliX.AI com uma premissa simples:
+                    Engenheiro Mecatrônico com MBA em Inteligência Artificial para Negócios pela Faculdade Exame e mais de 18 anos de experiência em operações industriais e empresariais. Certificado na Formação Consultor de IA da MyHub.Solutions, conduz pessoalmente os diagnósticos, as implantações e as imersões da IntelliX.AI. Construiu a empresa com uma premissa simples:
                   </p>
 
                   <blockquote className="border-l-2 border-accent/60 pl-4 mb-5">
@@ -200,6 +212,8 @@ export default function QuemSomos() {
         </div>
       </section>
 
+      <MyHubSection compact />
+
       {/* Manifesto */}
       <section className="py-20 bg-[#060D1A] relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/4 via-transparent to-accent/4 pointer-events-none" />
@@ -213,7 +227,7 @@ export default function QuemSomos() {
                 que usam <span className="gradient-text-gold">tecnologia como ferramenta.</span>
               </h2>
               <p className="text-white/50 leading-relaxed mb-8">
-                Antes de escrever qualquer código, entendemos profundamente o seu negócio, seus gargalos e o que precisa mudar. Nossa abordagem combina metodologia de consultoria com execução técnica — garantindo que cada entrega tenha impacto real e mensurável.
+                Antes de propor qualquer tecnologia, entendemos o seu negócio, seus gargalos e o que precisa mudar. Como consultoria credenciada MyHub.Solutions, combinamos o método e o portfólio da MyHub com execução técnica própria — e medimos o resultado a partir do seu ponto de partida.
               </p>
               <div className="border-t border-white/8 pt-8 mb-8">
                 <p className="text-xl font-bold">
