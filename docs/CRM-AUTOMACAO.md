@@ -71,8 +71,9 @@ O código usa apenas `src/integrations/crm/` — os arquivos de `src/integration
 5. **Cal.com** — evento de 45 min com pergunta “Quem mais participa da decisão?”; webhook para `.../webhook/intellix-calcom`
    com BOOKING_CREATED, BOOKING_RESCHEDULED e BOOKING_CANCELLED e o mesmo secret.
 
-> Status 17/12/2026: código na `main` (sincronizado no Lovable), segredos `CRM_SUPABASE_URL` e `CRM_SUPABASE_SERVICE_ROLE_KEY`
-> cadastrados no Lovable; URL e chave publishable em `src/integrations/crm/config.ts`. Pendente: publicar e testar o diagnóstico no site no ar.
+> Status 17/12/2026: ✅ no ar em intellixai.com.br. Teste de ponta a ponta no site publicado: diagnóstico salvo (server function 200,
+> recomendações corretas) e formulário rápido de /contato salvo (200). Leaked password protection ativado no Supabase do CRM.
+> Pendentes: Cal.com (`BOOKING_URL`), n8n (`N8N_*`), `NEON_DATABASE_URL` com senha nova (blog) e remover tabelas vazias do CRM no Lovable Cloud.
 >
 > Histórico: a migration chegou a ser aplicada também no Lovable Cloud (16/12/2026). Essas tabelas estão vazias e não são usadas;
 > remover depois que o banco próprio estiver validado.
