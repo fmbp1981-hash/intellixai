@@ -3,11 +3,12 @@
 // Banco próprio da IntelliX (fora do Lovable Cloud): variáveis CRM_* sem prefixo VITE_.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
+import { CRM_PUBLIC_URL } from "./config";
 
 let _client: SupabaseClient<Database> | undefined;
 
 function criar(): SupabaseClient<Database> {
-  const url = process.env["CRM_SUPABASE_URL"];
+  const url = process.env["CRM_SUPABASE_URL"] || CRM_PUBLIC_URL;
   const key = process.env["CRM_SUPABASE_SERVICE_ROLE_KEY"];
   if (!url || !key) {
     const faltando = [
