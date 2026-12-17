@@ -45,7 +45,7 @@ Quente ≥ 70 (SLA 1h útil), morno 45–69 (mesmo dia), frio < 45 (48h ou nutri
 O CRM roda num **Supabase próprio da IntelliX** (`bndbtaaqxmhuectubvqj`), fora do Lovable Cloud.
 O código usa apenas `src/integrations/crm/` — os arquivos de `src/integrations/supabase/` são do Lovable e não são usados pelo CRM.
 
-1. **Banco** — no projeto `bndbtaaqxmhuectubvqj`: SQL Editor → colar o conteúdo inteiro de
+1. **Banco** — ✅ aplicada em 17/12/2026 no `bndbtaaqxmhuectubvqj` (verificado: 7 tabelas, RLS habilitado e forçado, 1 policy cada, `anon` sem SELECT, `leads` sem DELETE para `authenticated`). Para reaplicar: SQL Editor → colar o conteúdo inteiro de
    `supabase/migrations/20261216120000_crm_assessment_leads.sql` → Run. (Arquivo idempotente: rodar de novo não quebra.)
 2. **Auth** — Authentication → Sign In / Providers: desligar “Allow new users to sign up”. Depois Users → Add user
    (e-mail + senha forte, “Auto confirm”) e rodar:
