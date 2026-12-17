@@ -95,7 +95,7 @@ function Campo({
   return (
     <div>
       <Label className={labelClass}>{label}</Label>
-      <Select value={value || undefined} onValueChange={onChange}>
+      <Select {...(value ? { value } : {})} onValueChange={onChange}>
         <SelectTrigger className={inputClass}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
