@@ -1,5 +1,13 @@
 import { useState, useEffect } from "react";
-import { Calendar, MapPin, Play, ChevronLeft, ChevronRight, CheckCircle2, Instagram } from "lucide-react";
+import {
+  Calendar,
+  MapPin,
+  Play,
+  ChevronLeft,
+  ChevronRight,
+  CheckCircle2,
+  Instagram,
+} from "lucide-react";
 import { AnimatedSection } from "@/hooks/useScrollAnimation";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { registrosVirada, type Midia } from "@/data/viradaRegistros";
@@ -11,16 +19,28 @@ interface GaleriaRegistrosProps {
 function ReelInstagram({
   reel,
   cliente,
+  video,
 }: {
   reel: { url: string; perfil: string; colaboracao?: string };
   cliente: string;
+  video?: { url: string; poster: string } | undefined;
 }) {
   const [carregado, setCarregado] = useState(false);
   const embed = `${reel.url.replace(/\/$/, "")}/embed`;
   return (
     <div className="w-full max-w-[340px] mx-auto md:mx-0">
       <div className="relative aspect-[9/16] overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#1b0f2e] via-[#0d1830] to-[#2a0f1e]">
-        {carregado ? (
+        {video ? (
+          <video
+            src={video.url}
+            poster={video.poster}
+            controls
+            playsInline
+            preload="none"
+            className="absolute inset-0 w-full h-full object-cover bg-black"
+            aria-label={`Reel do treinamento Virada Inteligente na ${cliente}`}
+          />
+        ) : carregado ? (
           <iframe
             src={embed}
             title={`Reel da ${cliente} no Instagram`}
@@ -39,7 +59,9 @@ function ReelInstagram({
             <span className="w-16 h-16 rounded-full bg-accent/90 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
               <Play className="w-7 h-7 text-accent-foreground ml-1" />
             </span>
-            <span className="text-white font-semibold">Assistir ao Reel da {cliente}</span>
+            <span className="text-white font-semibold">
+              Assistir ao Reel da {cliente}
+            </span>
             <span className="text-xs text-white/50">
               {reel.perfil}
               {reel.colaboracao ? ` ${reel.colaboracao}` : ""}
@@ -63,7 +85,9 @@ function ReelInstagram({
 }
 
 export function GaleriaRegistros({ highlightId }: GaleriaRegistrosProps) {
-  const [ativo, setAtivo] = useState<{ midias: Midia[]; index: number } | null>(null);
+  const [ativo, setAtivo] = useState<{ midias: Midia[]; index: number } | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!highlightId) return;
@@ -78,8 +102,12 @@ export function GaleriaRegistros({ highlightId }: GaleriaRegistrosProps) {
   const navegar = (delta: number) => {
     setAtivo((prev) =>
       prev
-        ? { ...prev, index: (prev.index + delta + prev.midias.length) % prev.midias.length }
-        : prev
+        ? {
+            ...prev,
+            index:
+              (prev.index + delta + prev.midias.length) % prev.midias.length,
+          }
+        : prev,
     );
   };
 
@@ -94,17 +122,26 @@ export function GaleriaRegistros({ highlightId }: GaleriaRegistrosProps) {
             </span>
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-3 text-white">
-            Registros da <span className="gradient-text-gold">Virada Inteligente</span>
+            Registros da{" "}
+            <span className="gradient-text-gold">Virada Inteligente</span>
           </h2>
           <p className="text-white/50 max-w-2xl mx-auto">
-            Momentos reais das imersões conduzidas pela IntelliX.AI dentro das empresas.
+            Momentos reais das imersões conduzidas pela IntelliX.AI dentro das
+            empresas.
           </p>
         </AnimatedSection>
 
         <div className="space-y-14">
           {registrosVirada.map((registro, ri) => (
-            <AnimatedSection key={registro.id} animation="fade-up" delay={ri * 100}>
-              <div id={registro.id} className="rounded-2xl border border-white/8 bg-white/4 p-6 md:p-8 scroll-mt-40">
+            <AnimatedSection
+              key={registro.id}
+              animation="fade-up"
+              delay={ri * 100}
+            >
+              <div
+                id={registro.id}
+                className="rounded-2xl border border-white/8 bg-white/4 p-6 md:p-8 scroll-mt-40"
+              >
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap mb-2">
@@ -134,7 +171,11 @@ export function GaleriaRegistros({ highlightId }: GaleriaRegistrosProps) {
                 {(registro.instagramReel || registro.destaques) && (
                   <div className="grid md:grid-cols-[minmax(0,340px)_1fr] gap-6 md:gap-10 items-start mb-6">
                     {registro.instagramReel && (
-                      <ReelInstagram reel={registro.instagramReel} cliente={registro.cliente} />
+                      <ReelInstagram
+                        reel={registro.instagramReel}
+                        cliente={registro.cliente}
+                        video={registro.reelVideo}
+                      />
                     )}
                     {registro.destaques && (
                       <div>
@@ -150,7 +191,9 @@ export function GaleriaRegistros({ highlightId }: GaleriaRegistrosProps) {
                           ))}
                         </ul>
                         {registro.citacao && (
-                          <p className="text-sm text-white/40 mt-6 italic">“{registro.citacao}”</p>
+                          <p className="text-sm text-white/40 mt-6 italic">
+                            “{registro.citacao}”
+                          </p>
                         )}
                       </div>
                     )}
@@ -158,31 +201,33 @@ export function GaleriaRegistros({ highlightId }: GaleriaRegistrosProps) {
                 )}
 
                 {registro.midias.length > 0 && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-                  {registro.midias.map((m, i) => (
-                    <button
-                      key={m.url}
-                      type="button"
-                      onClick={() => setAtivo({ midias: registro.midias, index: i })}
-                      className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-black/30 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/60"
-                    >
-                      <img
-                        src={m.tipo === "video" ? m.poster ?? m.url : m.url}
-                        alt={m.alt}
-                        loading="lazy"
-                        className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.04] transition-[transform,opacity] duration-500"
-                      />
-                      <span className="absolute inset-0 bg-gradient-to-t from-[#060D1A]/60 via-transparent to-transparent" />
-                      {m.tipo === "video" && (
-                        <span className="absolute inset-0 flex items-center justify-center">
-                          <span className="w-11 h-11 rounded-full bg-accent/85 flex items-center justify-center shadow-lg">
-                            <Play className="w-5 h-5 text-accent-foreground ml-0.5" />
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                    {registro.midias.map((m, i) => (
+                      <button
+                        key={m.url}
+                        type="button"
+                        onClick={() =>
+                          setAtivo({ midias: registro.midias, index: i })
+                        }
+                        className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-black/30 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/60"
+                      >
+                        <img
+                          src={m.tipo === "video" ? (m.poster ?? m.url) : m.url}
+                          alt={m.alt}
+                          loading="lazy"
+                          className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.04] transition-[transform,opacity] duration-500"
+                        />
+                        <span className="absolute inset-0 bg-gradient-to-t from-[#060D1A]/60 via-transparent to-transparent" />
+                        {m.tipo === "video" && (
+                          <span className="absolute inset-0 flex items-center justify-center">
+                            <span className="w-11 h-11 rounded-full bg-accent/85 flex items-center justify-center shadow-lg">
+                              <Play className="w-5 h-5 text-accent-foreground ml-0.5" />
+                            </span>
                           </span>
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
+                        )}
+                      </button>
+                    ))}
+                  </div>
                 )}
               </div>
             </AnimatedSection>
@@ -210,7 +255,9 @@ export function GaleriaRegistros({ highlightId }: GaleriaRegistrosProps) {
                 />
               )}
 
-              <p className="text-xs text-white/50 mt-3 px-1 pr-10">{midiaAtual.alt}</p>
+              <p className="text-xs text-white/50 mt-3 px-1 pr-10">
+                {midiaAtual.alt}
+              </p>
 
               {ativo && ativo.midias.length > 1 && (
                 <>

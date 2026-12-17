@@ -12,7 +12,6 @@ import frameInstrutorApontando from "@/assets/virada/yolo-frame-instrutor-aponta
 import frameParticipantePergunta from "@/assets/virada/yolo-frame-participante-pergunta.jpg.asset.json";
 import frameMaosNaMassa from "@/assets/virada/yolo-frame-maos-na-massa.jpg.asset.json";
 
-
 export type Midia = {
   tipo: "image" | "video";
   url: string;
@@ -30,6 +29,8 @@ export type RegistroTurma = {
   midias: Midia[];
   /** Reel público do Instagram (incorporado só quando o visitante clica). */
   instagramReel?: { url: string; perfil: string; colaboracao?: string };
+  /** Cópia do Reel hospedada no próprio site (toca sem carregar o Instagram). */
+  reelVideo?: { url: string; poster: string };
   /** O que a equipe aprendeu / destaques da turma. */
   destaques?: string[];
   citacao?: string;
@@ -37,14 +38,18 @@ export type RegistroTurma = {
 
 export const registrosVirada: RegistroTurma[] = [
   {
-    id: "clinica-lacos-2026-11-13",
+    id: "clinica-lacos-2026-11-12",
     cliente: "Clínica Laços",
     formato: "In Company",
-    data: "13 de novembro de 2026",
-    local: "Presencial · equipe de psicologia",
+    data: "12 de novembro de 2026",
+    local: "Recife · PE · equipe de psicologia",
     descricao:
       "Três horas, ferramentas gratuitas e nenhum dado de paciente: a equipe de psicologia da Clínica Laços aprendeu a usar IA na rotina de trabalho, com casos montados ao vivo durante a imersão.",
     midias: [],
+    reelVideo: {
+      url: "/virada/clinica-lacos-reel.mp4",
+      poster: "/virada/clinica-lacos-reel-poster.jpg",
+    },
     instagramReel: {
       url: "https://www.instagram.com/reel/DfsEp2goAhi/",
       perfil: "@clinica_lacos",
@@ -56,7 +61,8 @@ export const registrosVirada: RegistroTurma[] = [
       "Transformar a reunião da equipe em plano de ação",
       "Estudar artigos científicos com a fonte citada em cada resposta",
     ],
-    citacao: "A IA cuida do repetitivo. O cuidado continua sendo de quem atende.",
+    citacao:
+      "A IA cuida do repetitivo. O cuidado continua sendo de quem atende.",
   },
   {
     id: "yolo-coliving-2026-08-27",
@@ -124,7 +130,6 @@ export const registrosVirada: RegistroTurma[] = [
         url: frameParticipantesAtentos.url,
         alt: "Equipe da Yolo Coliving acompanhando a demonstração de ferramentas de IA",
       },
-
     ],
   },
 ];
