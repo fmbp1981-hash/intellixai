@@ -28,9 +28,36 @@ export type RegistroTurma = {
   local: string;
   descricao: string;
   midias: Midia[];
+  /** Reel público do Instagram (incorporado só quando o visitante clica). */
+  instagramReel?: { url: string; perfil: string; colaboracao?: string };
+  /** O que a equipe aprendeu / destaques da turma. */
+  destaques?: string[];
+  citacao?: string;
 };
 
 export const registrosVirada: RegistroTurma[] = [
+  {
+    id: "clinica-lacos-2026-11-13",
+    cliente: "Clínica Laços",
+    formato: "In Company",
+    data: "13 de novembro de 2026",
+    local: "Presencial · equipe de psicologia",
+    descricao:
+      "Três horas, ferramentas gratuitas e nenhum dado de paciente: a equipe de psicologia da Clínica Laços aprendeu a usar IA na rotina de trabalho, com casos montados ao vivo durante a imersão.",
+    midias: [],
+    instagramReel: {
+      url: "https://www.instagram.com/reel/DfsEp2goAhi/",
+      perfil: "@clinica_lacos",
+      colaboracao: "com @ai_intellix e @fmbp1981",
+    },
+    destaques: [
+      "Criar um carrossel para o Instagram em minutos",
+      "Receber todo dia às 7h o resumo dos e-mails e da agenda",
+      "Transformar a reunião da equipe em plano de ação",
+      "Estudar artigos científicos com a fonte citada em cada resposta",
+    ],
+    citacao: "A IA cuida do repetitivo. O cuidado continua sendo de quem atende.",
+  },
   {
     id: "yolo-coliving-2026-08-27",
     cliente: "Yolo Coliving",

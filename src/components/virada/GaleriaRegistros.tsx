@@ -1,11 +1,65 @@
 import { useState, useEffect } from "react";
-import { Calendar, MapPin, Play, ChevronLeft, ChevronRight } from "lucide-react";
+import { Calendar, MapPin, Play, ChevronLeft, ChevronRight, CheckCircle2, Instagram } from "lucide-react";
 import { AnimatedSection } from "@/hooks/useScrollAnimation";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { registrosVirada, type Midia } from "@/data/viradaRegistros";
 
 interface GaleriaRegistrosProps {
   highlightId?: string;
+}
+
+function ReelInstagram({
+  reel,
+  cliente,
+}: {
+  reel: { url: string; perfil: string; colaboracao?: string };
+  cliente: string;
+}) {
+  const [carregado, setCarregado] = useState(false);
+  const embed = `${reel.url.replace(/\/$/, "")}/embed`;
+  return (
+    <div className="w-full max-w-[340px] mx-auto md:mx-0">
+      <div className="relative aspect-[9/16] overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#1b0f2e] via-[#0d1830] to-[#2a0f1e]">
+        {carregado ? (
+          <iframe
+            src={embed}
+            title={`Reel da ${cliente} no Instagram`}
+            className="absolute inset-0 w-full h-full bg-white"
+            loading="lazy"
+            allow="encrypted-media; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setCarregado(true)}
+            className="group absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/60"
+          >
+            <Instagram className="w-8 h-8 text-pink-300/80" />
+            <span className="w-16 h-16 rounded-full bg-accent/90 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+              <Play className="w-7 h-7 text-accent-foreground ml-1" />
+            </span>
+            <span className="text-white font-semibold">Assistir ao Reel da {cliente}</span>
+            <span className="text-xs text-white/50">
+              {reel.perfil}
+              {reel.colaboracao ? ` ${reel.colaboracao}` : ""}
+            </span>
+            <span className="text-[10px] text-white/30 max-w-[220px]">
+              Ao clicar, o vídeo é carregado do Instagram.
+            </span>
+          </button>
+        )}
+      </div>
+      <a
+        href={reel.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-3 inline-flex items-center gap-1.5 text-xs text-white/45 hover:text-white"
+      >
+        <Instagram className="w-3.5 h-3.5" /> Ver no Instagram
+      </a>
+    </div>
+  );
 }
 
 export function GaleriaRegistros({ highlightId }: GaleriaRegistrosProps) {
@@ -50,7 +104,7 @@ export function GaleriaRegistros({ highlightId }: GaleriaRegistrosProps) {
         <div className="space-y-14">
           {registrosVirada.map((registro, ri) => (
             <AnimatedSection key={registro.id} animation="fade-up" delay={ri * 100}>
-              <div id={registro.id} className="rounded-2xl border border-white/8 bg-white/4 p-6 md:p-8 scroll-mt-24">
+              <div id={registro.id} className="rounded-2xl border border-white/8 bg-white/4 p-6 md:p-8 scroll-mt-40">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap mb-2">
@@ -77,6 +131,33 @@ export function GaleriaRegistros({ highlightId }: GaleriaRegistrosProps) {
                   </div>
                 </div>
 
+                {(registro.instagramReel || registro.destaques) && (
+                  <div className="grid md:grid-cols-[minmax(0,340px)_1fr] gap-6 md:gap-10 items-start mb-6">
+                    {registro.instagramReel && (
+                      <ReelInstagram reel={registro.instagramReel} cliente={registro.cliente} />
+                    )}
+                    {registro.destaques && (
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-widest text-accent mb-4">
+                          Na prática, cada participante aprendeu a
+                        </p>
+                        <ul className="space-y-3">
+                          {registro.destaques.map((d) => (
+                            <li key={d} className="flex gap-3 text-white/75">
+                              <CheckCircle2 className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
+                              <span>{d}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        {registro.citacao && (
+                          <p className="text-sm text-white/40 mt-6 italic">“{registro.citacao}”</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {registro.midias.length > 0 && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
                   {registro.midias.map((m, i) => (
                     <button
@@ -102,6 +183,7 @@ export function GaleriaRegistros({ highlightId }: GaleriaRegistrosProps) {
                     </button>
                   ))}
                 </div>
+                )}
               </div>
             </AnimatedSection>
           ))}
