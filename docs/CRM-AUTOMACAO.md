@@ -73,9 +73,9 @@ O código usa apenas `src/integrations/crm/` — os arquivos de `src/integration
 
 > Status 17/12/2026: ✅ no ar em intellixai.com.br. Teste de ponta a ponta no site publicado: diagnóstico salvo (server function 200,
 > recomendações corretas) e formulário rápido de /contato salvo (200). Leaked password protection ativado no Supabase do CRM.
-> Pendentes: Cal.com (`BOOKING_URL`), n8n (`N8N_*`), `NEON_DATABASE_URL` com senha nova (blog) e remover tabelas vazias do CRM no Lovable Cloud.
+> Pendentes: Cal.com (`BOOKING_URL`), n8n (`N8N_*`), `NEON_DATABASE_URL` com senha nova (blog).
 >
-> Histórico: a migration chegou a ser aplicada também no Lovable Cloud (16/12/2026). Essas tabelas estão vazias e não são usadas;
+> Histórico: a migration chegou a ser aplicada também no Lovable Cloud (removida em 17/12/2026; lá restou só `blog_posts`) (16/12/2026). Essas tabelas estão vazias e não são usadas;
 > remover depois que o banco próprio estiver validado.
 
 ## WhatsApp: decisão a tomar
