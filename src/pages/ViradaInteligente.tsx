@@ -1,5 +1,6 @@
 import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
+import { ViradaNiveis } from "@/components/virada/ViradaNiveis";
 import { Layout } from "@/components/layout/Layout";
 import { Helmet } from "@/lib/helmet-compat";
 import { AnimatedSection } from "@/hooks/useScrollAnimation";
@@ -40,22 +41,26 @@ const methodology = [
   {
     icon: Brain,
     title: "Aprenda",
-    description: "Apresentação direta da ferramenta e do contexto em que ela importa. 2 minutos, sem rodeio.",
+    description:
+      "Apresentação direta da ferramenta e do contexto em que ela importa. 2 minutos, sem rodeio.",
   },
   {
     icon: Eye,
     title: "Veja",
-    description: "O instrutor demonstra ao vivo com casos reais da sua empresa. 5 minutos de demonstração funcional.",
+    description:
+      "O instrutor demonstra ao vivo com casos reais da sua empresa. 5 minutos de demonstração funcional.",
   },
   {
     icon: Hammer,
     title: "Faça",
-    description: "Cada participante experimenta a ferramenta com sua própria tarefa real. 8 minutos de prática guiada.",
+    description:
+      "Cada participante experimenta a ferramenta com sua própria tarefa real. 8 minutos de prática guiada.",
   },
   {
     icon: Gift,
     title: "Leva pra casa",
-    description: "PDF com slides completos da imersão e 30 dias de suporte por WhatsApp.",
+    description:
+      "PDF com slides completos da imersão e 30 dias de suporte por WhatsApp.",
   },
 ];
 
@@ -74,7 +79,8 @@ const phases = [
   {
     number: "02",
     name: "Imersão presencial",
-    objective: "Equipe inteira sair do zero ao uso real das principais ferramentas de IA com tarefas reais.",
+    objective:
+      "Equipe inteira sair do zero ao uso real das principais ferramentas de IA com tarefas reais.",
     deliveries: [
       "4 horas presenciais com até 20 participantes (turma aberta) ou 15 (in-company)",
       "Ferramentas de IA Generativa cobrindo o espectro do trabalho moderno: texto, pesquisa, reuniões, apresentações, análise de dados, agentes autônomos e mais",
@@ -86,7 +92,8 @@ const phases = [
   {
     number: "03",
     name: "Aplicação na semana seguinte",
-    objective: "Garantir que o conhecimento vira hábito, não cai no esquecimento.",
+    objective:
+      "Garantir que o conhecimento vira hábito, não cai no esquecimento.",
     deliveries: [
       "Slides completos da imersão em PDF para consulta futura",
       "Desafio guiado para cada participante aplicar em uma nova tarefa",
@@ -96,7 +103,8 @@ const phases = [
   {
     number: "04",
     name: "Suporte 30 dias",
-    objective: "Resolver dúvidas reais que surgem quando a equipe começa a usar de verdade.",
+    objective:
+      "Resolver dúvidas reais que surgem quando a equipe começa a usar de verdade.",
     deliveries: [
       "Canal direto por WhatsApp com a IntelliX.AI",
       "Resposta a dúvidas técnicas e de aplicação",
@@ -117,17 +125,20 @@ const roiCards = [
   {
     stat: "5 a 8h",
     category: "GANHO POR COLABORADOR / SEMANA",
-    description: "Cada colaborador treinado economiza em média 5 a 8 horas semanais em tarefas que viraram rotina com IA — e-mails, atas, planilhas, relatórios.",
+    description:
+      "Cada colaborador treinado economiza em média 5 a 8 horas semanais em tarefas que viraram rotina com IA — e-mails, atas, planilhas, relatórios.",
   },
   {
     stat: "1 tarefa",
     category: "RESOLVIDA NA HORA",
-    description: "Cada participante sai da imersão com no mínimo uma tarefa real do trabalho resolvida com IA — não promessa, não simulação, resultado em mão.",
+    description:
+      "Cada participante sai da imersão com no mínimo uma tarefa real do trabalho resolvida com IA — não promessa, não simulação, resultado em mão.",
   },
   {
     stat: "dia 1",
     category: "APLICAÇÃO IMEDIATA",
-    description: "Na manhã seguinte já tem referência concreta para replicar. Material de apoio entregue ao final com slides e exemplos customizados para sua empresa.",
+    description:
+      "Na manhã seguinte já tem referência concreta para replicar. Material de apoio entregue ao final com slides e exemplos customizados para sua empresa.",
   },
 ];
 
@@ -142,7 +153,7 @@ const faqs = [
   },
   {
     q: "É presencial ou pode ser online?",
-    a: "A Virada é exclusivamente presencial. A metodologia \"Aprenda · Veja · Faça\" depende da presença física para o acompanhamento individual durante a prática guiada. Imersões online não entregam o mesmo resultado.",
+    a: 'A Virada é exclusivamente presencial. A metodologia "Aprenda · Veja · Faça" depende da presença física para o acompanhamento individual durante a prática guiada. Imersões online não entregam o mesmo resultado.',
   },
   {
     q: "Quais ferramentas são ensinadas?",
@@ -175,11 +186,23 @@ export default function ViradaInteligente() {
     <Layout>
       <Helmet>
         <title>Virada Inteligente | Imersão em IA · IntelliX.AI</title>
-        <meta name="description" content="Imersão in-company e turma aberta para transformar sua equipe com IA. Aprenda a automatizar processos e ganhar escala." />
-        <meta property="og:title" content="Virada Inteligente | Imersão em IA · IntelliX.AI" />
-        <meta property="og:description" content="Imersão in-company e turma aberta para transformar sua equipe com IA. Aprenda a automatizar processos e ganhar escala." />
+        <meta
+          name="description"
+          content="Imersão in-company e turma aberta para transformar sua equipe com IA. Aprenda a automatizar processos e ganhar escala."
+        />
+        <meta
+          property="og:title"
+          content="Virada Inteligente | Imersão em IA · IntelliX.AI"
+        />
+        <meta
+          property="og:description"
+          content="Imersão in-company e turma aberta para transformar sua equipe com IA. Aprenda a automatizar processos e ganhar escala."
+        />
         <meta property="og:type" content="website" />
-        <link rel="canonical" href="https://intellixai.lovable.app/virada-inteligente" />
+        <link
+          rel="canonical"
+          href="https://intellixai.lovable.app/virada-inteligente"
+        />
       </Helmet>
 
       {/* ── 1. HERO ─────────────────────────────────────────────────────────── */}
@@ -192,9 +215,12 @@ export default function ViradaInteligente() {
 
         <div className="container mx-auto px-4 relative z-10 py-20">
           <div className="grid lg:grid-cols-[45%_55%] gap-8 xl:gap-16 items-center max-w-6xl mx-auto">
-
             {/* Left — Brain visual */}
-            <AnimatedSection animation="fade-right" delay={0} className="hidden lg:flex justify-center items-center">
+            <AnimatedSection
+              animation="fade-right"
+              delay={0}
+              className="hidden lg:flex justify-center items-center"
+            >
               <div className="relative w-full max-w-[460px]">
                 <img
                   src="/virada-brain-clean.png"
@@ -207,12 +233,11 @@ export default function ViradaInteligente() {
 
             {/* Right — Text + CTA */}
             <div className="flex flex-col">
-
               <AnimatedSection animation="fade-left" delay={60}>
                 <div className="flex w-fit items-center gap-2 bg-white/5 border border-accent/30 rounded-full px-4 py-2 mb-8 backdrop-blur-xs">
                   <Sparkles className="w-3.5 h-3.5 text-accent flex-shrink-0" />
                   <span className="text-xs font-semibold text-white/80 tracking-wide">
-                    Imersão executiva · 4 horas · Presencial
+                    Nível 1 · Imersão executiva · 4 horas · Presencial
                   </span>
                 </div>
               </AnimatedSection>
@@ -230,13 +255,21 @@ export default function ViradaInteligente() {
 
               <AnimatedSection animation="fade-left" delay={260}>
                 <p className="text-lg md:text-xl text-white/60 leading-relaxed mb-8 max-w-lg">
-                  Em <strong className="text-white font-bold">4 horas</strong>, sua equipe inteira sai do zero ao uso real das{" "}
-                  <strong className="text-white font-bold">principais ferramentas de IA</strong>{" "}
-                  no dia a dia. Sem teoria, sem palco. Mão na massa do início ao fim.
+                  Em <strong className="text-white font-bold">4 horas</strong>,
+                  sua equipe inteira sai do zero ao uso real das{" "}
+                  <strong className="text-white font-bold">
+                    principais ferramentas de IA
+                  </strong>{" "}
+                  no dia a dia. Sem teoria, sem palco. Mão na massa do início ao
+                  fim.
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-3 mb-6">
-                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     <Button
                       size="lg"
                       className="bg-gradient-to-r from-accent to-yellow-400 text-accent-foreground hover:from-accent/90 hover:to-yellow-400/90 font-bold px-6 py-6 rounded-xl shadow-[0_0_30px_hsl(var(--accent)/0.45)] hover:shadow-[0_0_45px_hsl(var(--accent)/0.65)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 group text-sm"
@@ -260,18 +293,21 @@ export default function ViradaInteligente() {
 
                 <div className="space-y-1">
                   <p className="text-xs text-accent font-semibold">
-                    Turma inaugural · 22/05/2026 · Yolo Coliving · 25 participantes
+                    Turma inaugural · 22/05/2026 · Yolo Coliving · 25
+                    participantes
                   </p>
                   <p className="text-xs text-white/35">
-                    A partir de R$&nbsp;4.800 in-company · Turma aberta R$&nbsp;1.097 · 30 dias de suporte inclusos
+                    A partir de R$&nbsp;4.800 in-company · Turma aberta
+                    R$&nbsp;1.097 · 30 dias de suporte inclusos
                   </p>
                 </div>
               </AnimatedSection>
-
             </div>
           </div>
         </div>
       </section>
+
+      <ViradaNiveis />
 
       {/* ── 2. O QUE É ──────────────────────────────────────────────────────── */}
       <section className="py-24 bg-[#0A1525]">
@@ -283,21 +319,34 @@ export default function ViradaInteligente() {
               <span className="gradient-text">com IA</span>
             </h2>
             <p className="text-lg text-white/55 max-w-3xl mx-auto leading-relaxed">
-              Uma imersão executiva de 4 horas — formato in-company ou turma aberta — onde sua equipe aprende a aplicar as principais ferramentas de IA Generativa em tarefas reais do trabalho.
-              Sem pré-requisito técnico. Sem teoria longa. A metodologia é simples:{" "}
-              <strong className="text-white">aprenda, veja funcionando, faça com a sua própria tarefa, sai usando.</strong>
+              Uma imersão executiva de 4 horas — formato in-company ou turma
+              aberta — onde sua equipe aprende a aplicar as principais
+              ferramentas de IA Generativa em tarefas reais do trabalho. Sem
+              pré-requisito técnico. Sem teoria longa. A metodologia é simples:{" "}
+              <strong className="text-white">
+                aprenda, veja funcionando, faça com a sua própria tarefa, sai
+                usando.
+              </strong>
             </p>
           </AnimatedSection>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {methodology.map((item, i) => (
-              <AnimatedSection key={item.title} animation="fade-up" delay={i * 80}>
+              <AnimatedSection
+                key={item.title}
+                animation="fade-up"
+                delay={i * 80}
+              >
                 <div className="flex flex-col h-full p-6 rounded-2xl border border-white/8 bg-white/4 hover:border-accent/30 hover:-translate-y-1 transition-[transform,border-color] duration-300 text-center">
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-accent/10 border border-accent/20 mx-auto mb-4">
                     <item.icon className="w-6 h-6 text-accent" />
                   </div>
-                  <h3 className="text-lg font-bold gradient-text-gold mb-2">{item.title}</h3>
-                  <p className="text-sm text-white/50 leading-relaxed">{item.description}</p>
+                  <h3 className="text-lg font-bold gradient-text-gold mb-2">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-white/50 leading-relaxed">
+                    {item.description}
+                  </p>
                 </div>
               </AnimatedSection>
             ))}
@@ -310,7 +359,9 @@ export default function ViradaInteligente() {
         <div className="container mx-auto px-4 max-w-3xl">
           <AnimatedSection className="text-center mb-14">
             <h2 className="text-3xl md:text-4xl font-bold text-white">
-              Por que a <span className="gradient-text-gold">Virada Inteligente</span> existe
+              Por que a{" "}
+              <span className="gradient-text-gold">Virada Inteligente</span>{" "}
+              existe
             </h2>
           </AnimatedSection>
 
@@ -319,7 +370,7 @@ export default function ViradaInteligente() {
               {
                 label: "A dor real",
                 color: "border-red-500/40",
-                text: "Sua equipe vê notícia de IA todo dia. Concorrente posta no LinkedIn que \"implementou IA\". Algum gerente trouxe um curso de ChatGPT no fim de semana. E na segunda-feira nada muda. As planilhas continuam manuais, os e-mails continuam genéricos, as reuniões continuam virando ata que ninguém lê. A IA virou conversa de palco, não ferramenta de trabalho.",
+                text: 'Sua equipe vê notícia de IA todo dia. Concorrente posta no LinkedIn que "implementou IA". Algum gerente trouxe um curso de ChatGPT no fim de semana. E na segunda-feira nada muda. As planilhas continuam manuais, os e-mails continuam genéricos, as reuniões continuam virando ata que ninguém lê. A IA virou conversa de palco, não ferramenta de trabalho.',
               },
               {
                 label: "Por que isso continua acontecendo",
@@ -332,9 +383,17 @@ export default function ViradaInteligente() {
                 text: "Em 4 horas presenciais, sua equipe usa as principais ferramentas de IA com tarefas reais do trabalho dela. Não slide. Não simulação. A planilha que ela faz toda semana, o e-mail que ela escreve todo dia, o relatório que ela tem medo de fazer. Sai com isso pronto e sabendo refazer sozinha amanhã. Essa é a virada. Não é treinamento. É operação inicial.",
               },
             ].map((block, i) => (
-              <AnimatedSection key={block.label} animation="fade-up" delay={i * 100}>
-                <div className={`border-l-4 ${block.color} pl-6 py-7 ${i < 2 ? "border-b border-white/8" : ""}`}>
-                  <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-3">{block.label}</p>
+              <AnimatedSection
+                key={block.label}
+                animation="fade-up"
+                delay={i * 100}
+              >
+                <div
+                  className={`border-l-4 ${block.color} pl-6 py-7 ${i < 2 ? "border-b border-white/8" : ""}`}
+                >
+                  <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-3">
+                    {block.label}
+                  </p>
                   <p className="text-white/80 leading-relaxed">{block.text}</p>
                 </div>
               </AnimatedSection>
@@ -348,16 +407,22 @@ export default function ViradaInteligente() {
         <div className="container mx-auto px-4 max-w-5xl">
           <AnimatedSection className="text-center mb-14">
             <h2 className="text-3xl md:text-4xl font-bold mb-3 text-white">
-              Como funciona a <span className="gradient-text-gold">Virada Inteligente</span>
+              Como funciona a{" "}
+              <span className="gradient-text-gold">Virada Inteligente</span>
             </h2>
             <p className="text-white/50 text-lg">
-              Quatro fases. Quatro horas. Equipe saindo de lá usando IA em tarefa real do trabalho.
+              Quatro fases. Quatro horas. Equipe saindo de lá usando IA em
+              tarefa real do trabalho.
             </p>
           </AnimatedSection>
 
           <div className="grid md:grid-cols-2 gap-5">
             {phases.map((phase, i) => (
-              <AnimatedSection key={phase.number} animation="fade-up" delay={i * 80}>
+              <AnimatedSection
+                key={phase.number}
+                animation="fade-up"
+                delay={i * 80}
+              >
                 <div className="relative h-full p-6 rounded-2xl border border-white/8 bg-white/4 hover:border-accent/30 transition-[border-color] duration-300 overflow-hidden">
                   <span className="absolute top-4 right-5 text-6xl font-black text-accent/8 select-none leading-none">
                     {phase.number}
@@ -368,14 +433,21 @@ export default function ViradaInteligente() {
                       <span className="text-xs font-black text-accent bg-accent/10 border border-accent/20 px-2.5 py-1 rounded-full">
                         Fase {phase.number}
                       </span>
-                      <h3 className="font-bold text-lg text-white">{phase.name}</h3>
+                      <h3 className="font-bold text-lg text-white">
+                        {phase.name}
+                      </h3>
                     </div>
 
-                    <p className="text-sm text-white/50 mb-4 leading-relaxed">{phase.objective}</p>
+                    <p className="text-sm text-white/50 mb-4 leading-relaxed">
+                      {phase.objective}
+                    </p>
 
                     <ul className="space-y-2 mb-4">
                       {phase.deliveries.map((d) => (
-                        <li key={d} className="flex items-start gap-2 text-sm text-white/75">
+                        <li
+                          key={d}
+                          className="flex items-start gap-2 text-sm text-white/75"
+                        >
                           <CheckCircle className="w-3.5 h-3.5 text-accent mt-0.5 flex-shrink-0" />
                           {d}
                         </li>
@@ -384,7 +456,9 @@ export default function ViradaInteligente() {
 
                     <div className="flex items-center gap-2">
                       <Clock className="w-3.5 h-3.5 text-primary" />
-                      <span className="text-xs text-primary font-medium">{phase.deadline}</span>
+                      <span className="text-xs text-primary font-medium">
+                        {phase.deadline}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -411,7 +485,9 @@ export default function ViradaInteligente() {
                 <div>
                   <h2 className="text-2xl md:text-3xl font-bold mb-6 text-white">
                     O que torna a{" "}
-                    <span className="gradient-text-gold">Virada Inteligente</span>{" "}
+                    <span className="gradient-text-gold">
+                      Virada Inteligente
+                    </span>{" "}
                     diferente
                   </h2>
 
@@ -439,12 +515,12 @@ export default function ViradaInteligente() {
         <div className="container mx-auto px-4 max-w-5xl">
           <AnimatedSection className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold mb-3 text-white">
-              Quando e como <span className="gradient-text-gold">participar</span>
+              Quando e como{" "}
+              <span className="gradient-text-gold">participar</span>
             </h2>
           </AnimatedSection>
 
           <div className="grid md:grid-cols-2 gap-6">
-
             {/* Turma aberta */}
             <AnimatedSection animation="fade-right">
               <div className="relative flex flex-col h-full rounded-2xl border border-accent/35 bg-white/4 overflow-hidden">
@@ -452,13 +528,17 @@ export default function ViradaInteligente() {
                 <div className="p-7 flex flex-col flex-1">
                   <div className="flex items-center gap-2 mb-4">
                     <User className="w-4 h-4 text-accent" />
-                    <span className="text-xs font-bold uppercase tracking-widest text-accent">Turma aberta</span>
+                    <span className="text-xs font-bold uppercase tracking-widest text-accent">
+                      Turma aberta
+                    </span>
                   </div>
 
                   <div className="space-y-2 mb-6 text-sm text-white/50">
                     <div className="flex items-center gap-2">
                       <CalendarDays className="w-4 h-4 text-primary flex-shrink-0" />
-                      <span>Próxima turma sendo agendada — entre na lista de espera</span>
+                      <span>
+                        Próxima turma sendo agendada — entre na lista de espera
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <MapPin className="w-4 h-4 text-primary flex-shrink-0" />
@@ -471,11 +551,17 @@ export default function ViradaInteligente() {
                   </div>
 
                   <div className="border border-accent/20 rounded-xl p-5 bg-black/20 mb-5">
-                    <p className="text-xs font-bold uppercase tracking-widest text-accent mb-3">Pronto para dar a virada com IA?</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-accent mb-3">
+                      Pronto para dar a virada com IA?
+                    </p>
                     <p className="text-3xl font-black text-white mb-1">
                       12x de R$&nbsp;113,46
                     </p>
-                    <p className="text-sm text-white/50 mb-3">ou <strong className="text-white">R$&nbsp;1.097,00</strong> à vista</p>
+                    <p className="text-sm text-white/50 mb-3">
+                      ou{" "}
+                      <strong className="text-white">R$&nbsp;1.097,00</strong> à
+                      vista
+                    </p>
                     <div className="flex items-center gap-2 p-2.5 rounded-lg bg-accent/10 border border-accent/20 mb-3">
                       <Zap className="w-3.5 h-3.5 text-accent flex-shrink-0" />
                       <span className="text-xs font-semibold text-accent">
@@ -483,12 +569,18 @@ export default function ViradaInteligente() {
                       </span>
                     </div>
                     <p className="text-xs italic text-accent/80 font-medium">
-                      "Quanto mais tempo você não usa IA, mais tempo você perde!"
+                      "Quanto mais tempo você não usa IA, mais tempo você
+                      perde!"
                     </p>
                   </div>
 
                   <div className="mt-auto space-y-3">
-                    <a href={KIWIFY_VIRADA_URL} target="_blank" rel="noopener noreferrer" className="block">
+                    <a
+                      href={KIWIFY_VIRADA_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block"
+                    >
                       <Button className="w-full bg-gradient-to-r from-accent to-yellow-400 text-accent-foreground font-black text-base hover:from-accent/90 hover:to-yellow-400/90 shadow-[0_0_30px_hsl(var(--accent)/0.5)] hover:shadow-[0_0_40px_hsl(var(--accent)/0.7)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 group py-6">
                         Contratar agora
                         <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
@@ -498,15 +590,39 @@ export default function ViradaInteligente() {
                     {/* Métodos de pagamento */}
                     <div className="flex items-center justify-center gap-2 flex-wrap">
                       <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] font-bold text-white/60">
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                        <svg
+                          className="w-3.5 h-3.5"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <rect x="1" y="4" width="22" height="16" rx="2" />
+                          <line x1="1" y1="10" x2="23" y2="10" />
+                        </svg>
                         Cartão
                       </span>
                       <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#32BCAD]/10 border border-[#32BCAD]/25 text-[11px] font-bold text-[#32BCAD]">
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+                        <svg
+                          className="w-3.5 h-3.5"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                        >
+                          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" />
+                        </svg>
                         PIX
                       </span>
                       <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] font-bold text-white/60">
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16v16H4z"/><path d="M8 4v16M12 4v16M16 4v16"/></svg>
+                        <svg
+                          className="w-3.5 h-3.5"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <path d="M4 4h16v16H4z" />
+                          <path d="M8 4v16M12 4v16M16 4v16" />
+                        </svg>
                         Boleto
                       </span>
                       <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] font-bold text-white/50">
@@ -515,14 +631,20 @@ export default function ViradaInteligente() {
                       </span>
                     </div>
 
-                    <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 text-xs text-white/40 hover:text-[#25D366] transition-colors duration-200">
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 text-xs text-white/40 hover:text-[#25D366] transition-colors duration-200"
+                    >
                       <MessageCircle className="w-3.5 h-3.5" />
                       Tem dúvidas? Fale antes pelo WhatsApp
                     </a>
                   </div>
 
                   <p className="text-xs text-white/30 text-center mt-3">
-                    *Parcelamento em até 12x no cartão de crédito. PIX e boleto à vista.
+                    *Parcelamento em até 12x no cartão de crédito. PIX e boleto
+                    à vista.
                   </p>
                 </div>
               </div>
@@ -535,19 +657,25 @@ export default function ViradaInteligente() {
                 <div className="p-7 flex flex-col flex-1">
                   <div className="flex items-center gap-2 mb-4">
                     <Building2 className="w-4 h-4 text-primary" />
-                    <span className="text-xs font-bold uppercase tracking-widest text-primary">In-company</span>
+                    <span className="text-xs font-bold uppercase tracking-widest text-primary">
+                      In-company
+                    </span>
                   </div>
 
                   <h3 className="text-lg font-bold text-white mb-2">
                     Quero levar a Virada para minha empresa
                   </h3>
                   <p className="text-sm text-white/50 mb-5 leading-relaxed">
-                    Para empresas que querem a imersão exclusiva, com casos da própria operação.
+                    Para empresas que querem a imersão exclusiva, com casos da
+                    própria operação.
                   </p>
 
                   <ul className="space-y-3 mb-6 flex-1">
                     {inCompanyIncludes.map((item) => (
-                      <li key={item} className="flex items-start gap-3 text-sm text-white/75">
+                      <li
+                        key={item}
+                        className="flex items-start gap-3 text-sm text-white/75"
+                      >
                         <CheckCircle className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
                         {item}
                       </li>
@@ -555,12 +683,23 @@ export default function ViradaInteligente() {
                   </ul>
 
                   <div className="p-4 rounded-xl bg-primary/10 border border-primary/20 mb-5">
-                    <p className="text-xs font-bold uppercase tracking-widest text-primary mb-1">Investimento</p>
-                    <p className="text-base font-semibold text-white">Proposta personalizada sob consulta</p>
+                    <p className="text-xs font-bold uppercase tracking-widest text-primary mb-1">
+                      Investimento
+                    </p>
+                    <p className="text-base font-semibold text-white">
+                      Proposta personalizada sob consulta
+                    </p>
                   </div>
 
-                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                    <Button variant="outline" className="w-full border-primary/40 text-primary hover:bg-primary/10 font-bold group">
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Button
+                      variant="outline"
+                      className="w-full border-primary/40 text-primary hover:bg-primary/10 font-bold group"
+                    >
                       Solicitar proposta in-company
                       <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                     </Button>
@@ -568,7 +707,6 @@ export default function ViradaInteligente() {
                 </div>
               </div>
             </AnimatedSection>
-
           </div>
         </div>
       </section>
@@ -582,17 +720,28 @@ export default function ViradaInteligente() {
               <span className="gradient-text-mixed">em números</span>
             </h2>
             <p className="text-white/50">
-              Três ganhos mensuráveis que sua equipe inteira começa a entregar a partir da semana seguinte à imersão.
+              Três ganhos mensuráveis que sua equipe inteira começa a entregar a
+              partir da semana seguinte à imersão.
             </p>
           </AnimatedSection>
 
           <div className="grid md:grid-cols-3 gap-5 mb-6">
             {roiCards.map((card, i) => (
-              <AnimatedSection key={card.category} animation="fade-up" delay={i * 80}>
+              <AnimatedSection
+                key={card.category}
+                animation="fade-up"
+                delay={i * 80}
+              >
                 <div className="flex flex-col h-full p-6 rounded-2xl border border-white/8 bg-white/4 hover:-translate-y-1 hover:border-accent/30 transition-[transform,border-color] duration-300">
-                  <p className="text-5xl font-black gradient-text-gold mb-1">{card.stat}</p>
-                  <p className="text-xs font-bold uppercase tracking-widest text-primary/80 mb-3">{card.category}</p>
-                  <p className="text-sm text-white/50 leading-relaxed">{card.description}</p>
+                  <p className="text-5xl font-black gradient-text-gold mb-1">
+                    {card.stat}
+                  </p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-primary/80 mb-3">
+                    {card.category}
+                  </p>
+                  <p className="text-sm text-white/50 leading-relaxed">
+                    {card.description}
+                  </p>
                 </div>
               </AnimatedSection>
             ))}
@@ -600,7 +749,9 @@ export default function ViradaInteligente() {
 
           <AnimatedSection>
             <p className="text-xs text-white/25 text-center max-w-2xl mx-auto">
-              Métricas baseadas em benchmarks do Boston Consulting Group (AI at Work 2025) e McKinsey GenAI Workplace Report (2024) e na metodologia Aprenda · Veja · Faça da Virada Inteligente.
+              Métricas baseadas em benchmarks do Boston Consulting Group (AI at
+              Work 2025) e McKinsey GenAI Workplace Report (2024) e na
+              metodologia Aprenda · Veja · Faça da Virada Inteligente.
             </p>
           </AnimatedSection>
         </div>
@@ -648,8 +799,9 @@ export default function ViradaInteligente() {
               <span className="gradient-text-gold">começa hoje.</span>
             </h2>
             <p className="text-lg text-white/50 mb-10 leading-relaxed">
-              4 horas presenciais, espectro completo de ferramentas de IA, equipe inteira saindo de lá usando IA em tarefa real.{" "}
-              Sem hype, sem teoria, sem promessa vazia.
+              4 horas presenciais, espectro completo de ferramentas de IA,
+              equipe inteira saindo de lá usando IA em tarefa real. Sem hype,
+              sem teoria, sem promessa vazia.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -676,7 +828,11 @@ export default function ViradaInteligente() {
             </div>
 
             <div className="flex items-center justify-center gap-6 mt-8 flex-wrap">
-              {["Atendimento consultivo", "Sem compromisso", "Resposta em até 24h"].map((item) => (
+              {[
+                "Atendimento consultivo",
+                "Sem compromisso",
+                "Resposta em até 24h",
+              ].map((item) => (
                 <div key={item} className="flex items-center gap-1.5">
                   <CheckCircle className="w-3.5 h-3.5 text-accent" />
                   <span className="text-xs text-white/40">{item}</span>
@@ -686,7 +842,6 @@ export default function ViradaInteligente() {
           </AnimatedSection>
         </div>
       </section>
-
     </Layout>
   );
 }

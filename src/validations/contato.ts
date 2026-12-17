@@ -22,7 +22,11 @@ export const contatoSchema = z.object({
     .max(160)
     .optional()
     .or(z.literal("").transform(() => undefined)),
-  pagina: z.enum(["home", "contato", "agentes-ia", "outra"]),
+  pagina: z.enum(["home", "contato", "agentes-ia", "virada", "outra"]),
+  /** Interesse específico (ex.: lista de espera da Virada nível 2/3). Lista fechada para não aceitar texto livre. */
+  interesse: z
+    .enum(["virada-nivel-1", "virada-nivel-2", "virada-nivel-3"])
+    .optional(),
   consentLgpd: z.literal(true, {
     errorMap: () => ({ message: "Consentimento obrigatório" }),
   }),

@@ -7,28 +7,28 @@ checkpoint: true
 
 # Checkpoint de Contexto -- intellixai-3d625a
 
-**Gerado em:** 2026-12-17 16:45
+**Gerado em:** 2026-12-17 18:04
 **Tipo:** CHECKPOINT (context clear intencional)
-**Fase IntelliX:** `nao definida`
+**Fase IntelliX:** `None`
 
 ## Foco da Ultima Sessao
-CRM IntelliX no ar (intellixai.com.br) com Supabase próprio bndbtaaqxmhuectubvqj; Lovable Cloud limpo (só blog_posts).
+Reformulação do site IntelliX: MyHub em destaque (src/components/myhub/MyHubBrand.tsx, /myhub, header topbar, footer parceiros) e soluções reorganizadas (RADAR=diagnóstico+discovery MyHub, FORJA=agentes MyHub+tailor-made) FEITOS. Em andamento: níveis da Virada (backend contato aceita interesse virada-nivel-1/2/3 em src/validations/contato.ts).
 
 ## Pendencias -- Retomar Aqui
-- [ ] Usuário: apagar 2 leads de teste, configurar Cal.com (BOOKING_URL), n8n (N8N_*), NEON_DATABASE_URL com senha nova.
+- [ ] Criar componente ViradaNiveis em src/pages/ViradaInteligente.tsx (nível 1 atual, 2 skills/conectores, 3 agentes, em breve + formulário de interesse via enviarContato pagina=virada), ajustar header/footer sub da Virada, build, screenshots, commit, push branch e main.
 
 ## Concluido na Ultima Sessao
-- [x] Site MyHub, CRM, diagnóstico e contato testados em produção
+- [x] MyHub destaque, soluções reorganizadas
 
 ## Arquivos Tocados
-- Nenhum arquivo rastreado
+- `src/components/myhub/MyHubBrand.tsx`
 
 ## Decisoes Tecnicas Registradas
-- Nenhuma decisao registrada
+- [18:04] Sem preço novo no site; parceiros apresentados como ecossistema MyHub
 
 ## Como Retomar
 ```
 # Projeto: intellixai (abra a sessao na raiz do projeto)
-# Fase: nao definida
-# Proximo passo: Usuário: apagar 2 leads de teste, configurar Cal.com (BOOKING_URL), n8n (N8N_*), NEON_DATABASE_URL com senha nova.
+# Fase: None
+# Proximo passo: Criar componente ViradaNiveis em src/pages/ViradaInteligente.tsx (nível 1 atual, 2 skills/conectores, 3 agentes, em breve + formulário de interesse via enviarContato pagina=virada), ajustar header/footer sub da Virada, build, screenshots, commit, push branch e main.
 ```

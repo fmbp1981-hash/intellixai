@@ -13,12 +13,13 @@ const fronts = [
     nameGold: "RADAR",
     nameCyan: ".AI",
     categoryLabel: "CONSULTORIA",
-    target: "B2B · Diagnóstico estratégico",
-    headline: "Antes de investir em IA, saiba exatamente onde ela gera retorno na sua operação.",
+    target: "B2B · Diagnóstico + discovery",
+    headline:
+      "Diagnóstico gratuito + discovery no método MyHub: onde a IA gera retorno na sua operação.",
     deliveries: [
-      "Especialista que vai até sua empresa e vivencia os processos in loco",
-      "Mapa de oportunidades com ROI estimado por iniciativa",
-      "Plano priorizado: quick wins + roadmap de 6 a 12 meses",
+      "Começa grátis: diagnóstico online + conversa de 45 min",
+      "Discovery: processo, sistemas, dados e quem decide",
+      "Operações maiores: imersão in loco e plano de 6 a 12 meses",
     ],
     url: "/radar-ai",
     topBar: "from-cyan-400 to-primary",
@@ -37,13 +38,14 @@ const fronts = [
     name: "FORJA.AI",
     nameGold: "FORJA",
     nameCyan: ".AI",
-    categoryLabel: "DESENVOLVIMENTO",
-    target: "B2B · Desenvolvimento sob medida",
-    headline: "Quando o problema é único, a solução precisa ser construída do zero — com IA.",
+    categoryLabel: "IMPLANTAÇÃO",
+    target: "B2B · Agentes MyHub + sob medida",
+    headline:
+      "Agentes do portfólio MyHub personalizados para você — e sob medida quando o problema é único.",
     deliveries: [
-      "Sistemas e agentes de IA específicos para o seu processo",
-      "Integração com o que você já usa — sem substituir o que funciona",
-      "Código entregue ao cliente. Propriedade intelectual 100% sua.",
+      "Copiloto de Vendas, Atendimento, Agendamento, Follow-Up e mais",
+      "Configurado com as suas regras, sistemas e tom de marca",
+      "Tailor-made: sistemas e agentes construídos do zero",
     ],
     url: "/forja-ai",
     topBar: "from-accent to-yellow-400",
@@ -64,7 +66,8 @@ const fronts = [
     nameCyan: ".AI",
     categoryLabel: "MENTORIA",
     target: "B2C · Mentoria individual",
-    headline: "Sua trilha de IA personalizada — com plano, sessões práticas 1:1 e acompanhamento.",
+    headline:
+      "Sua trilha de IA personalizada — com plano, sessões práticas 1:1 e acompanhamento.",
     deliveries: [
       "Diagnóstico inicial + plano de trilha sob medida",
       "Sessões 1:1 com Felipe Maranhão usando suas tarefas reais",
@@ -89,7 +92,8 @@ const fronts = [
     nameCyan: " Inteligente",
     categoryLabel: "EDUCAÇÃO / EXPERIÊNCIA",
     target: "In-company + Turma aberta",
-    headline: "Em 4 horas, sua equipe inteira sai do zero ao uso real das principais ferramentas de IA.",
+    headline:
+      "Em 4 horas, sua equipe inteira sai do zero ao uso real das principais ferramentas de IA.",
     deliveries: [
       "Imersão presencial com metodologia Aprenda · Veja · Faça",
       "Conteúdo customizado com tarefas reais da sua empresa",
@@ -112,7 +116,6 @@ export function SolutionsPreview() {
       <div className="absolute inset-0 bg-gradient-to-br from-primary/4 via-transparent to-accent/4 pointer-events-none" />
 
       <div className="container mx-auto px-4 relative z-10">
-
         {/* Header */}
         <AnimatedSection className="text-center mb-10">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/12 mb-5">
@@ -123,10 +126,13 @@ export function SolutionsPreview() {
           </div>
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
             Uma solução <span className="gradient-text">especializada</span>{" "}
-            para cada <span className="gradient-text-gold">estágio do negócio</span>
+            para cada{" "}
+            <span className="gradient-text-gold">estágio do negócio</span>
           </h2>
           <p className="text-white/50 text-lg max-w-2xl mx-auto">
-            Não existe resposta genérica para problema específico. Cada frente da IntelliX.AI foi criada para um contexto diferente — e entregada por especialista, não por plataforma.
+            Não existe resposta genérica para problema específico. Cada frente
+            da IntelliX.AI foi criada para um contexto diferente — e entregada
+            por especialista, não por plataforma.
           </p>
         </AnimatedSection>
 
@@ -134,25 +140,35 @@ export function SolutionsPreview() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
           {fronts.map((f, i) => (
             <AnimatedSection key={f.name} animation="fade-up" delay={i * 60}>
-              <div className={`card-glass group flex flex-col h-full rounded-2xl overflow-hidden ${f.activeBorder} hover:-translate-y-1 ${f.glow}`}>
-
-                {("image" in f && f.image) ? (
-                  <div className={`overflow-hidden flex-shrink-0 relative ${ (f as { imageContainerClass?: string }).imageContainerClass ?? "h-24" }`}>
+              <div
+                className={`card-glass group flex flex-col h-full rounded-2xl overflow-hidden ${f.activeBorder} hover:-translate-y-1 ${f.glow}`}
+              >
+                {"image" in f && f.image ? (
+                  <div
+                    className={`overflow-hidden flex-shrink-0 relative ${(f as { imageContainerClass?: string }).imageContainerClass ?? "h-24"}`}
+                  >
                     <img
                       src={(f as { image: string }).image}
                       alt={f.name}
-                      className={(f as { imageClass?: string }).imageClass ?? "w-full h-full object-cover object-left"}
+                      className={
+                        (f as { imageClass?: string }).imageClass ??
+                        "w-full h-full object-cover object-left"
+                      }
                     />
                     <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/40 pointer-events-none" />
                   </div>
                 ) : (
-                  <div className={`h-[3px] bg-gradient-to-r ${f.topBar} flex-shrink-0`} />
+                  <div
+                    className={`h-[3px] bg-gradient-to-r ${f.topBar} flex-shrink-0`}
+                  />
                 )}
 
                 <div className="p-5 flex flex-col flex-1">
                   {/* Icon + name + badge */}
                   <div className="flex items-start gap-3 mb-4">
-                    <div className={`w-9 h-9 rounded-xl ${f.iconBg} border flex items-center justify-center flex-shrink-0 group-hover:opacity-80 transition-opacity duration-300`}>
+                    <div
+                      className={`w-9 h-9 rounded-xl ${f.iconBg} border flex items-center justify-center flex-shrink-0 group-hover:opacity-80 transition-opacity duration-300`}
+                    >
                       <f.icon className={`w-4 h-4 ${f.iconColor}`} />
                     </div>
                     <div className="min-w-0">
@@ -160,7 +176,9 @@ export function SolutionsPreview() {
                         <span className="gradient-text-gold">{f.nameGold}</span>
                         <span className="gradient-text">{f.nameCyan}</span>
                       </h3>
-                      <span className={`inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${f.badge}`}>
+                      <span
+                        className={`inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${f.badge}`}
+                      >
                         {f.target}
                       </span>
                     </div>
@@ -174,7 +192,10 @@ export function SolutionsPreview() {
                   {/* Deliveries */}
                   <ul className="space-y-2 mb-4 flex-1">
                     {f.deliveries.slice(0, 2).map((d) => (
-                      <li key={d} className="flex items-start gap-2 text-xs text-white/55 leading-snug">
+                      <li
+                        key={d}
+                        className="flex items-start gap-2 text-xs text-white/55 leading-snug"
+                      >
                         <ArrowRight className="w-3 h-3 mt-0.5 flex-shrink-0 text-white/25" />
                         {d}
                       </li>
@@ -183,7 +204,9 @@ export function SolutionsPreview() {
 
                   {/* Category label + CTA */}
                   <div className="flex items-center justify-between gap-2 mt-auto">
-                    <span className={`text-[10px] font-black uppercase tracking-widest ${f.iconColor} opacity-70 flex-shrink-0`}>
+                    <span
+                      className={`text-[10px] font-black uppercase tracking-widest ${f.iconColor} opacity-70 flex-shrink-0`}
+                    >
                       {f.categoryLabel}
                     </span>
                     <Link to={f.url}>
@@ -205,7 +228,9 @@ export function SolutionsPreview() {
 
         {/* Bottom CTA */}
         <AnimatedSection className="text-center">
-          <p className="text-white/35 text-sm mb-4">Não sabe qual frente faz sentido pro seu momento?</p>
+          <p className="text-white/35 text-sm mb-4">
+            Não sabe qual frente faz sentido pro seu momento?
+          </p>
           <Link to="/solucoes">
             <Button
               variant="outline"
@@ -216,7 +241,6 @@ export function SolutionsPreview() {
             </Button>
           </Link>
         </AnimatedSection>
-
       </div>
     </section>
   );

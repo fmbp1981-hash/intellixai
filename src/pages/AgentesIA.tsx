@@ -203,7 +203,7 @@ export default function AgentesIA() {
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-3xl mx-auto text-center">
             <p className="text-xs font-bold uppercase tracking-widest text-accent mb-5">
-              Portfólio MyHub.Solutions · implantado pela IntelliX.AI
+              FORJA.AI · Catálogo de agentes MyHub.Solutions
             </p>
             <h1 className="text-4xl md:text-5xl font-black text-white mb-6 leading-tight">
               Agentes de IA que trabalham{" "}

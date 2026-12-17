@@ -4,7 +4,19 @@ import { ArrowRight, Bot, BarChart3 } from "lucide-react";
 import { AnimatedSection } from "@/hooks/useScrollAnimation";
 import { AGENTES_MYHUB } from "@/data/solucoesMyHub";
 
-export function AgentesSection() {
+interface Props {
+  badge?: string;
+  titulo?: string;
+  subtitulo?: string;
+  origem?: string;
+}
+
+export function AgentesSection({
+  badge = "FORJA.AI · Agentes do portfólio MyHub.Solutions",
+  titulo,
+  subtitulo = "Agentes do portfólio MyHub.Solutions, implantados e personalizados pela IntelliX.AI dentro da FORJA.AI. Não prometemos percentual mágico: registramos o seu ponto de partida e medimos a evolução com os seus números.",
+  origem = "secao-agentes",
+}: Props) {
   return (
     <section className="py-24 bg-[#060D1A] relative overflow-hidden">
       <div className="container mx-auto px-4 relative z-10">
@@ -14,20 +26,20 @@ export function AgentesSection() {
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/25 mb-6">
                 <Bot className="w-4 h-4 text-primary" />
                 <span className="text-sm font-semibold text-primary">
-                  Agentes de IA para vendas e atendimento
+                  {badge}
                 </span>
               </div>
               <h2 className="text-3xl md:text-4xl font-bold text-white mb-5">
-                Cada agente ataca um ponto do funil{" "}
-                <span className="gradient-text-gold">
-                  onde a venda se perde
-                </span>
+                {titulo ?? (
+                  <>
+                    Cada agente ataca um ponto do funil{" "}
+                    <span className="gradient-text-gold">
+                      onde a venda se perde
+                    </span>
+                  </>
+                )}
               </h2>
-              <p className="text-white/55 text-lg">
-                Não prometemos percentual mágico. Registramos o seu ponto de
-                partida antes da implantação e medimos a evolução com os seus
-                números.
-              </p>
+              <p className="text-white/55 text-lg">{subtitulo}</p>
             </div>
           </AnimatedSection>
 
@@ -71,7 +83,7 @@ export function AgentesSection() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/diagnostico?origem=secao-agentes">
+            <Link to={`/diagnostico?origem=${origem}`}>
               <Button
                 size="lg"
                 className="w-full bg-gradient-to-r from-accent to-yellow-400 text-accent-foreground font-bold px-8 py-6 rounded-xl group"
@@ -86,7 +98,7 @@ export function AgentesSection() {
                 variant="outline"
                 className="w-full border-white/15 text-white/70 hover:bg-white/5 px-8 py-6 rounded-xl"
               >
-                Ver detalhes de cada agente
+                Catálogo completo de agentes
               </Button>
             </Link>
           </div>

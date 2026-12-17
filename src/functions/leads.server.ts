@@ -279,7 +279,10 @@ export async function registrarContatoRapido(
       tipo: "contato_site",
       canal: "site",
       ator: "sistema",
-      payload: { pagina: d.pagina },
+      payload: {
+        pagina: d.pagina,
+        ...(d.interesse ? { interesse: d.interesse } : {}),
+      },
     });
     return { leadId: existente.id, novo: false };
   }
@@ -294,7 +297,9 @@ export async function registrarContatoRapido(
       email: d.email ?? null,
       empresa: d.empresa ?? null,
       status: "novo",
-      proxima_acao: "Responder no WhatsApp e convidar para o diagnóstico",
+      proxima_acao: d.interesse
+        ? `Lista de espera: ${d.interesse.replace("virada-", "Virada ").replace("nivel-", "nível ")}`
+        : "Responder no WhatsApp e convidar para o diagnóstico",
       proxima_acao_em: new Date(agora.getTime() + 3600_000).toISOString(),
       origem: d.pagina,
       utm_source: d.utmSource ?? null,
@@ -314,7 +319,10 @@ export async function registrarContatoRapido(
     tipo: "contato_site",
     canal: "site",
     ator: "sistema",
-    payload: { pagina: d.pagina },
+    payload: {
+      pagina: d.pagina,
+      ...(d.interesse ? { interesse: d.interesse } : {}),
+    },
   });
   return { leadId: data.id, novo: true };
 }

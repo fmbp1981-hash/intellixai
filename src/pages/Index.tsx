@@ -15,19 +15,30 @@ const Index = () => {
   return (
     <Layout>
       <Helmet>
-        <title>IntelliX.AI | Consultoria de IA credenciada MyHub.Solutions</title>
-        <meta name="description" content="Agentes de IA para vendas e atendimento, Copiloto de Vendas e projetos sob medida. Consultoria de IA credenciada pela MyHub.Solutions, do Grupo Primo." />
-        <meta property="og:title" content="IntelliX.AI | Consultoria de IA credenciada MyHub.Solutions" />
-        <meta property="og:description" content="Agentes de IA para vendas e atendimento, Copiloto de Vendas e projetos sob medida. Consultoria de IA credenciada pela MyHub.Solutions, do Grupo Primo." />
+        <title>
+          IntelliX.AI | Consultoria de IA credenciada MyHub.Solutions
+        </title>
+        <meta
+          name="description"
+          content="Agentes de IA para vendas e atendimento, Copiloto de Vendas e projetos sob medida. Consultoria de IA credenciada pela MyHub.Solutions, do Grupo Primo."
+        />
+        <meta
+          property="og:title"
+          content="IntelliX.AI | Consultoria de IA credenciada MyHub.Solutions"
+        />
+        <meta
+          property="og:description"
+          content="Agentes de IA para vendas e atendimento, Copiloto de Vendas e projetos sob medida. Consultoria de IA credenciada pela MyHub.Solutions, do Grupo Primo."
+        />
         <meta property="og:type" content="website" />
         <link rel="canonical" href="https://intellixai.lovable.app/" />
       </Helmet>
       <Hero />
       <LogoWall />
-      <AgentesSection />
-      <MyHubSection />
-      <ROISection />
       <SolutionsPreview />
+      <AgentesSection />
+      <MyHubSection compact />
+      <ROISection />
       <TestimonialsSection />
       <PortfolioPreview />
       <LeadCaptureForm />

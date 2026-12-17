@@ -78,7 +78,7 @@ export function LeadCaptureForm({ pagina = "home" }: { pagina?: Pagina }) {
   return (
     <section
       id="falar-com-equipe"
-      className="py-24 bg-[#0A1525] relative overflow-hidden scroll-mt-28"
+      className="py-24 bg-[#0A1525] relative overflow-hidden scroll-mt-40"
     >
       <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 pointer-events-none" />
 

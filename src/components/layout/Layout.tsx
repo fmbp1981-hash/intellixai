@@ -13,9 +13,7 @@ export function Layout({ children }: LayoutProps) {
     <div className="min-h-screen flex flex-col">
       <ScrollProgress />
       <Header />
-      <main className="flex-1 pt-28">
-        {children}
-      </main>
+      <main className="flex-1 pt-37">{children}</main>
       <Footer />
       <WhatsAppButton />
     </div>

@@ -16,6 +16,7 @@ import { Route as ComoTrabalhamosRouteImport } from './routes/como-trabalhamos'
 import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as DiagnosticoRouteImport } from './routes/diagnostico'
 import { Route as ForjaAiRouteImport } from './routes/forja-ai'
+import { Route as MyhubRouteImport } from './routes/myhub'
 import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
@@ -62,6 +63,11 @@ const DiagnosticoRoute = DiagnosticoRouteImport.update({
 const ForjaAiRoute = ForjaAiRouteImport.update({
   id: '/forja-ai',
   path: '/forja-ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyhubRoute = MyhubRouteImport.update({
+  id: '/myhub',
+  path: '/myhub',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PainelRoute = PainelRouteImport.update({
@@ -133,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/contato': typeof ContatoRoute
   '/diagnostico': typeof DiagnosticoRoute
   '/forja-ai': typeof ForjaAiRoute
+  '/myhub': typeof MyhubRoute
   '/painel': typeof PainelRoute
   '/portfolio': typeof PortfolioRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/contato': typeof ContatoRoute
   '/diagnostico': typeof DiagnosticoRoute
   '/forja-ai': typeof ForjaAiRoute
+  '/myhub': typeof MyhubRoute
   '/painel': typeof PainelRoute
   '/portfolio': typeof PortfolioRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/contato': typeof ContatoRoute
   '/diagnostico': typeof DiagnosticoRoute
   '/forja-ai': typeof ForjaAiRoute
+  '/myhub': typeof MyhubRoute
   '/painel': typeof PainelRoute
   '/portfolio': typeof PortfolioRoute
   '/privacidade': typeof PrivacidadeRoute
@@ -199,6 +208,7 @@ export interface FileRouteTypes {
     | '/contato'
     | '/diagnostico'
     | '/forja-ai'
+    | '/myhub'
     | '/painel'
     | '/portfolio'
     | '/privacidade'
@@ -220,6 +230,7 @@ export interface FileRouteTypes {
     | '/contato'
     | '/diagnostico'
     | '/forja-ai'
+    | '/myhub'
     | '/painel'
     | '/portfolio'
     | '/privacidade'
@@ -241,6 +252,7 @@ export interface FileRouteTypes {
     | '/contato'
     | '/diagnostico'
     | '/forja-ai'
+    | '/myhub'
     | '/painel'
     | '/portfolio'
     | '/privacidade'
@@ -263,6 +275,7 @@ export interface RootRouteChildren {
   ContatoRoute: typeof ContatoRoute
   DiagnosticoRoute: typeof DiagnosticoRoute
   ForjaAiRoute: typeof ForjaAiRoute
+  MyhubRoute: typeof MyhubRoute
   PainelRoute: typeof PainelRoute
   PortfolioRoute: typeof PortfolioRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
@@ -326,6 +339,13 @@ declare module '@tanstack/react-router' {
       path: '/forja-ai'
       fullPath: '/forja-ai'
       preLoaderRoute: typeof ForjaAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/myhub': {
+      id: '/myhub'
+      path: '/myhub'
+      fullPath: '/myhub'
+      preLoaderRoute: typeof MyhubRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/painel': {
@@ -423,6 +443,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContatoRoute: ContatoRoute,
   DiagnosticoRoute: DiagnosticoRoute,
   ForjaAiRoute: ForjaAiRoute,
+  MyhubRoute: MyhubRoute,
   PainelRoute: PainelRoute,
   PortfolioRoute: PortfolioRoute,
   PrivacidadeRoute: PrivacidadeRoute,

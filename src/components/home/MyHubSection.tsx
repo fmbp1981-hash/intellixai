@@ -9,6 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { AnimatedSection } from "@/hooks/useScrollAnimation";
+import { MyHubLogo, MyHubParceiros } from "@/components/myhub/MyHubBrand";
 
 const pilares = [
   {
@@ -37,44 +38,44 @@ const pilares = [
   },
 ];
 
-const ecossistema = [
-  "Microsoft",
-  "OpenAI",
-  "AWS",
-  "Google",
-  "Meta",
-  "Anthropic",
-  "Databricks",
-];
-
 /**
  * Seção institucional: quem é a MyHub.Solutions e o que significa a IntelliX.AI ser credenciada.
  * Linguagem alinhada ao material oficial: "consultor de IA credenciado pela MyHub.Solutions,
  * a consultoria de IA do Grupo Primo" — a IntelliX é parceira independente, não representante.
  */
-export function MyHubSection({ compact = false }: { compact?: boolean }) {
+export function MyHubSection({
+  compact = false,
+  asPageHeading = false,
+}: {
+  compact?: boolean;
+  asPageHeading?: boolean;
+}) {
+  const Heading = asPageHeading ? "h1" : "h2";
   return (
     <section
       id="myhub"
-      className="py-24 bg-[#071122] relative overflow-hidden scroll-mt-28"
+      className="py-24 bg-[#071122] relative overflow-hidden scroll-mt-40"
     >
       <div className="absolute inset-0 bg-gradient-to-br from-primary/6 via-transparent to-accent/6 pointer-events-none" />
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-6xl mx-auto">
           <AnimatedSection animation="fade-up">
             <div className="text-center max-w-3xl mx-auto mb-14">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/25 mb-6">
-                <ShieldCheck className="w-4 h-4 text-accent" />
-                <span className="text-sm font-semibold text-accent">
-                  Consultoria credenciada
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyan-400/10 border border-cyan-400/25 mb-8">
+                <ShieldCheck className="w-4 h-4 text-cyan-300" />
+                <span className="text-sm font-semibold text-cyan-200">
+                  Consultoria de IA credenciada
                 </span>
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-5">
+              <div className="flex justify-center mb-8">
+                <MyHubLogo className="h-10 md:h-14" />
+              </div>
+              <Heading className="text-3xl md:text-4xl font-bold text-white mb-5">
                 A <span className="gradient-text-gold">IntelliX</span>
                 <span className="gradient-text">.AI</span> é consultoria de IA
                 credenciada pela{" "}
                 <span className="text-white">MyHub.Solutions</span>
-              </h2>
+              </Heading>
               <p className="text-white/55 text-lg leading-relaxed">
                 A MyHub.Solutions é a consultoria de inteligência artificial do{" "}
                 <strong className="text-white/80">Grupo Primo</strong>: o braço
@@ -142,16 +143,7 @@ export function MyHubSection({ compact = false }: { compact?: boolean }) {
                   <p className="text-xs font-bold uppercase tracking-widest text-primary mb-4">
                     Ecossistema tecnológico MyHub
                   </p>
-                  <div className="flex flex-wrap gap-2 mb-5">
-                    {ecossistema.map((e) => (
-                      <span
-                        key={e}
-                        className="px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 text-sm text-white/70"
-                      >
-                        {e}
-                      </span>
-                    ))}
-                  </div>
+                  <MyHubParceiros className="mb-5 [&>p]:hidden" />
                   <p className="text-sm text-white/45 leading-relaxed">
                     A infraestrutura roda no ambiente da sua empresa ou
                     provisionada pela MyHub, sempre com as APIs oficiais de cada
@@ -162,7 +154,18 @@ export function MyHubSection({ compact = false }: { compact?: boolean }) {
             </AnimatedSection>
           )}
 
-          <div className="text-center">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            {compact && (
+              <Link to="/myhub">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full border-cyan-400/30 text-cyan-200 hover:bg-cyan-400/10 px-8 py-6 rounded-xl"
+                >
+                  Entenda a parceria com a MyHub
+                </Button>
+              </Link>
+            )}
             <Link to="/diagnostico?origem=secao-myhub">
               <Button
                 size="lg"

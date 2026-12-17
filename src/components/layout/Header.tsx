@@ -1,6 +1,20 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "@/lib/router-compat";
-import { Menu, X, ChevronDown, Zap, Briefcase, Stethoscope, Users, Cog, MessageSquare, Phone, Search, Hammer, Map, Bot } from "lucide-react";
+import {
+  Menu,
+  X,
+  ChevronDown,
+  Zap,
+  Briefcase,
+  Stethoscope,
+  Users,
+  Cog,
+  MessageSquare,
+  Phone,
+  Search,
+  Hammer,
+  Map,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -10,23 +24,56 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import logo from "@/assets/logo-intellix.png";
+import { MyHubTopBar } from "@/components/myhub/MyHubBrand";
 
 const solucoesLinks = [
-  { href: "/agentes-ia", label: "Agentes de IA", sub: "Vendas e atendimento · MyHub.Solutions", icon: Bot, iconHex: "#f59e0b", iconBg: "bg-amber-400/12 border-amber-400/25" },
-  { href: "/radar-ai", label: "RADAR.AI", sub: "Diagnóstico estratégico · B2B", icon: Search, iconHex: "#22d3ee", iconBg: "bg-cyan-400/12 border-cyan-400/25" },
-  { href: "/forja-ai", label: "FORJA.AI", sub: "Desenvolvimento sob medida · B2B", icon: Hammer, iconHex: "#facc15", iconBg: "bg-yellow-400/12 border-yellow-400/25" },
-  { href: "/trilha-ai", label: "TRILHA.AI", sub: "Mentoria individual · B2C", icon: Map, iconHex: "#a78bfa", iconBg: "bg-violet-500/12 border-violet-500/25" },
-  { href: "/virada-inteligente", label: "Virada Inteligente", sub: "Imersão in-company e turma aberta", icon: Users, iconHex: "#34d399", iconBg: "bg-emerald-500/12 border-emerald-500/25" },
+  {
+    href: "/radar-ai",
+    label: "RADAR.AI",
+    sub: "Diagnóstico gratuito + discovery · B2B",
+    icon: Search,
+    iconHex: "#22d3ee",
+    iconBg: "bg-cyan-400/12 border-cyan-400/25",
+  },
+  {
+    href: "/forja-ai",
+    label: "FORJA.AI",
+    sub: "Agentes MyHub + sob medida · B2B",
+    icon: Hammer,
+    iconHex: "#facc15",
+    iconBg: "bg-yellow-400/12 border-yellow-400/25",
+  },
+  {
+    href: "/trilha-ai",
+    label: "TRILHA.AI",
+    sub: "Mentoria individual · B2C",
+    icon: Map,
+    iconHex: "#a78bfa",
+    iconBg: "bg-violet-500/12 border-violet-500/25",
+  },
+  {
+    href: "/virada-inteligente",
+    label: "Virada Inteligente",
+    sub: "Imersões em 3 níveis · até agentes",
+    icon: Users,
+    iconHex: "#34d399",
+    iconBg: "bg-emerald-500/12 border-emerald-500/25",
+  },
 ];
 
 const mainNavLinks = [
   { href: "/cases", label: "Cases", icon: Briefcase },
   { href: "/diagnostico", label: "Diagnóstico", icon: Stethoscope },
-  { href: "/#falar-com-equipe", label: "Fale Conosco", icon: Phone, isAnchor: true },
+  {
+    href: "/#falar-com-equipe",
+    label: "Fale Conosco",
+    icon: Phone,
+    isAnchor: true,
+  },
 ];
 
 const moreLinks = [
-  { href: "/agentes-ia#myhub", label: "Parceria MyHub", icon: Users },
+  { href: "/myhub", label: "Parceria MyHub", icon: Users },
   { href: "/quem-somos", label: "Quem Somos", icon: Users },
   { href: "/como-trabalhamos", label: "Como Trabalhamos", icon: Cog },
   { href: "/contato", label: "Contato", icon: MessageSquare },
@@ -56,15 +103,24 @@ export function Header() {
       }`}
     >
       {/* Gradient hairline bottom border */}
-      <div className={`absolute inset-x-0 bottom-0 h-px transition-opacity duration-500 pointer-events-none ${isScrolled ? "opacity-100" : "opacity-40"}`}
-        style={{ background: "linear-gradient(90deg, transparent 0%, hsl(var(--primary)/0.5) 30%, hsl(var(--accent)/0.4) 70%, transparent 100%)" }}
+      <div
+        className={`absolute inset-x-0 bottom-0 h-px transition-opacity duration-500 pointer-events-none ${isScrolled ? "opacity-100" : "opacity-40"}`}
+        style={{
+          background:
+            "linear-gradient(90deg, transparent 0%, hsl(var(--primary)/0.5) 30%, hsl(var(--accent)/0.4) 70%, transparent 100%)",
+        }}
       />
       {/* Ambient glow below header when scrolled */}
       {isScrolled && (
-        <div className="absolute inset-x-0 bottom-0 h-8 pointer-events-none"
-          style={{ background: "radial-gradient(ellipse 60% 100% at 50% 100%, hsl(var(--primary)/0.08), transparent)" }}
+        <div
+          className="absolute inset-x-0 bottom-0 h-8 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse 60% 100% at 50% 100%, hsl(var(--primary)/0.08), transparent)",
+          }}
         />
       )}
+      <MyHubTopBar />
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-28">
           {/* Logo */}
@@ -78,15 +134,20 @@ export function Header() {
 
           {/* Desktop Navigation - Links Diretos Visíveis */}
           <nav className="hidden lg:flex items-center gap-2">
-
             {/* Soluções dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className={`relative px-5 py-3 rounded-xl font-semibold text-base transition-all duration-300 flex items-center gap-2 group ${
-                  location.pathname.startsWith("/solucoes") || location.pathname.startsWith("/radar") || location.pathname.startsWith("/forja") || location.pathname.startsWith("/trilha") || location.pathname.startsWith("/virada")
-                    ? "text-primary bg-primary/15 shadow-[0_0_20px_hsl(var(--primary)/0.3)]"
-                    : "text-white/80 hover:text-primary hover:bg-primary/10"
-                }`}>
+                <button
+                  className={`relative px-5 py-3 rounded-xl font-semibold text-base transition-all duration-300 flex items-center gap-2 group ${
+                    location.pathname.startsWith("/solucoes") ||
+                    location.pathname.startsWith("/radar") ||
+                    location.pathname.startsWith("/forja") ||
+                    location.pathname.startsWith("/trilha") ||
+                    location.pathname.startsWith("/virada")
+                      ? "text-primary bg-primary/15 shadow-[0_0_20px_hsl(var(--primary)/0.3)]"
+                      : "text-white/80 hover:text-primary hover:bg-primary/10"
+                  }`}
+                >
                   <Zap className="w-5 h-5 transition-all duration-300 group-hover:text-primary group-hover:scale-110" />
                   Soluções
                   <ChevronDown className="w-4 h-4 transition-transform duration-300 group-data-[state=open]:rotate-180" />
@@ -103,15 +164,26 @@ export function Header() {
                       <Link
                         to={link.href}
                         className={`flex items-start gap-3 px-3 py-3 rounded-lg cursor-pointer transition-colors ${
-                          isActive(link.href) ? "text-primary bg-primary/10" : "text-white/80 hover:text-white hover:bg-white/6"
+                          isActive(link.href)
+                            ? "text-primary bg-primary/10"
+                            : "text-white/80 hover:text-white hover:bg-white/6"
                         }`}
                       >
-                        <div className={`w-8 h-8 rounded-xl ${link.iconBg} border flex items-center justify-center flex-shrink-0 mt-0.5`}>
-                          <Icon className="w-4 h-4" style={{ color: link.iconHex }} />
+                        <div
+                          className={`w-8 h-8 rounded-xl ${link.iconBg} border flex items-center justify-center flex-shrink-0 mt-0.5`}
+                        >
+                          <Icon
+                            className="w-4 h-4"
+                            style={{ color: link.iconHex }}
+                          />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-bold text-sm leading-tight">{link.label}</p>
-                          <p className="text-xs text-white/40 mt-0.5">{link.sub}</p>
+                          <p className="font-bold text-sm leading-tight">
+                            {link.label}
+                          </p>
+                          <p className="text-xs text-white/40 mt-0.5">
+                            {link.sub}
+                          </p>
                         </div>
                       </Link>
                     </DropdownMenuItem>
@@ -132,8 +204,8 @@ export function Header() {
 
             {mainNavLinks.map((link) => {
               const Icon = link.icon;
-              const isAnchorLink = 'isAnchor' in link && link.isAnchor;
-              
+              const isAnchorLink = "isAnchor" in link && link.isAnchor;
+
               if (isAnchorLink) {
                 return (
                   <a
@@ -146,7 +218,7 @@ export function Header() {
                   </a>
                 );
               }
-              
+
               return (
                 <Link
                   key={link.href}
@@ -157,9 +229,13 @@ export function Header() {
                       : "text-white/80 hover:text-primary hover:bg-primary/10"
                   }`}
                 >
-                  <Icon className={`w-5 h-5 transition-all duration-300 ${
-                    isActive(link.href) ? "text-primary" : "group-hover:text-primary group-hover:scale-110"
-                  }`} />
+                  <Icon
+                    className={`w-5 h-5 transition-all duration-300 ${
+                      isActive(link.href)
+                        ? "text-primary"
+                        : "group-hover:text-primary group-hover:scale-110"
+                    }`}
+                  />
                   {link.label}
                   {isActive(link.href) && (
                     <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-10 h-1 bg-gradient-to-r from-primary to-cyan-400 rounded-full shadow-[0_0_10px_hsl(var(--primary)/0.8)]" />
@@ -187,7 +263,9 @@ export function Header() {
                       <Link
                         to={link.href}
                         className={`flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors ${
-                          isActive(link.href) ? "text-primary bg-primary/10" : "hover:text-primary"
+                          isActive(link.href)
+                            ? "text-primary bg-primary/10"
+                            : "hover:text-primary"
                         }`}
                       >
                         <Icon className="w-4 h-4" />
@@ -214,7 +292,11 @@ export function Header() {
               className="lg:hidden p-2 text-white hover:text-primary transition-all duration-300 hover:bg-primary/10 rounded-xl"
               aria-label="Toggle menu"
             >
-              {isMenuOpen ? <X className="w-7 h-7" /> : <Menu className="w-7 h-7" />}
+              {isMenuOpen ? (
+                <X className="w-7 h-7" />
+              ) : (
+                <Menu className="w-7 h-7" />
+              )}
             </button>
           </div>
         </div>
@@ -227,7 +309,9 @@ export function Header() {
         >
           <nav className="py-6 space-y-1 bg-[#0A1525]/98 backdrop-blur-xl rounded-2xl mb-4 border border-primary/20">
             {/* Soluções section header */}
-            <p className="px-6 py-2 text-xs font-bold uppercase tracking-widest text-white/25">Soluções</p>
+            <p className="px-6 py-2 text-xs font-bold uppercase tracking-widest text-white/25">
+              Soluções
+            </p>
             {solucoesLinks.map((link, index) => {
               const Icon = link.icon;
               return (
@@ -249,8 +333,8 @@ export function Header() {
             <div className="mx-6 my-2 border-t border-white/8" />
             {[...mainNavLinks, ...moreLinks].map((link, index) => {
               const Icon = link.icon;
-              const isAnchorLink = 'isAnchor' in link && link.isAnchor;
-              
+              const isAnchorLink = "isAnchor" in link && link.isAnchor;
+
               if (isAnchorLink) {
                 return (
                   <a
@@ -265,7 +349,7 @@ export function Header() {
                   </a>
                 );
               }
-              
+
               return (
                 <Link
                   key={link.href}

@@ -7,28 +7,28 @@ checkpoint: true
 
 # Checkpoint de Contexto -- intellixai-3d625a
 
-**Gerado em:** 2026-12-16 18:19
+**Gerado em:** 2026-12-17 16:45
 **Tipo:** CHECKPOINT (context clear intencional)
 **Fase IntelliX:** `nao definida`
 
 ## Foco da Ultima Sessao
-Aplicando migration supabase/migrations/20261216120000_crm_assessment_leads.sql (commit f345e90) no banco do projeto Lovable 5685b0d5-58e3-4579-aa19-fb1a606a1dd4 (Supabase wnxwcgyoicyywmutwufd) via mcp Lovable query_database. Banco tinha só blog_posts.
+CRM IntelliX no ar (intellixai.com.br) com Supabase próprio bndbtaaqxmhuectubvqj; Lovable Cloud limpo (só blog_posts).
 
 ## Pendencias -- Retomar Aqui
-- [ ] Executar o SQL do arquivo via query_database, depois verificar tabelas, RLS forçado, policies, grants anon e funções; orientar criação do admin em crm_admins.
+- [ ] Usuário: apagar 2 leads de teste, configurar Cal.com (BOOKING_URL), n8n (N8N_*), NEON_DATABASE_URL com senha nova.
 
 ## Concluido na Ultima Sessao
-- [x] Site MyHub, CRM, fix Neon, leads/clientes, migration validada em PGlite
+- [x] Site MyHub, CRM, diagnóstico e contato testados em produção
 
 ## Arquivos Tocados
 - Nenhum arquivo rastreado
 
 ## Decisoes Tecnicas Registradas
-- [18:19] Aplicar SQL exato via query_database (idempotente) em vez do agente Lovable reescrever
+- Nenhuma decisao registrada
 
 ## Como Retomar
 ```
 # Projeto: intellixai (abra a sessao na raiz do projeto)
 # Fase: nao definida
-# Proximo passo: Executar o SQL do arquivo via query_database, depois verificar tabelas, RLS forçado, policies, grants anon e funções; orientar criação do admin em crm_admins.
+# Proximo passo: Usuário: apagar 2 leads de teste, configurar Cal.com (BOOKING_URL), n8n (N8N_*), NEON_DATABASE_URL com senha nova.
 ```
